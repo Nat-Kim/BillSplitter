@@ -1,0 +1,45 @@
+import { useMemo } from 'react';
+import { StepIndicator } from './components/StepIndicator';
+import { TopBar } from './components/TopBar';
+import { AddBill } from './screens/AddBill';
+import { AssignPeople } from './screens/AssignPeople';
+import { TipResults } from './screens/TipResults';
+import { summarizeAssignments } from './state/assign';
+import { canContinue, type Step } from './state/billDraft';
+import { useBillDraft } from './state/useBillDraft';
+
+export function App() {
+  const { draft, dispatch, summary } = useBillDraft();
+  const assign = useMemo(() => summarizeAssignments(draft, summary), [draft, summary]);
+
+  // Never show a step whose prerequisites aren't met (e.g. after a reload or edit).
+  const step: Step = draft.step >= 2 && !canContinue(summary) ? 1 : draft.step === 3 && !assign.canContinue ? 2 : draft.step;
+
+  const go = (s: Step) => {
+    dispatch({ type: 'setStep', step: s });
+    window.scrollTo({ top: 0 });
+  };
+
+  return (
+    <div className="app">
+      <TopBar />
+      <StepIndicator current={step} />
+      {step === 1 && <AddBill draft={draft} summary={summary} dispatch={dispatch} onNext={() => go(2)} />}
+      {step === 2 && (
+        <AssignPeople draft={draft} assign={assign} dispatch={dispatch} onBack={() => go(1)} onNext={() => go(3)} />
+      )}
+      {step === 3 && (
+        <TipResults
+          draft={draft}
+          summary={summary}
+          dispatch={dispatch}
+          onBack={() => go(2)}
+          onNewBill={() => {
+            dispatch({ type: 'reset' });
+            window.scrollTo({ top: 0 });
+          }}
+        />
+      )}
+    </div>
+  );
+}

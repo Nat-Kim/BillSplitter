@@ -1,0 +1,25 @@
+import { initials } from '../state/assign';
+import type { DraftPerson } from '../state/billDraft';
+
+/** Colored initials circle. Decorative: callers always show or announce the name. */
+export function Avatar({ person, size = 'md' }: { person: DraftPerson; size?: 'sm' | 'md' }) {
+  return (
+    <span className={`avatar avatar--${size} pc-${person.color}`} aria-hidden="true">
+      {initials(person.name)}
+    </span>
+  );
+}
+
+/** Up to `max` overlapping avatars, then "+N". */
+export function AvatarStack({ people, max = 4 }: { people: DraftPerson[]; max?: number }) {
+  const shown = people.slice(0, max);
+  const extra = people.length - shown.length;
+  return (
+    <span className="avatar-stack" aria-hidden="true">
+      {shown.map((p) => (
+        <Avatar key={p.id} person={p} size="sm" />
+      ))}
+      {extra > 0 && <span className="avatar avatar--sm avatar--more">+{extra}</span>}
+    </span>
+  );
+}

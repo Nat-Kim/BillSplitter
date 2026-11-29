@@ -1,0 +1,345 @@
+import { useEffect, useMemo, useState, type Dispatch, type ReactNode } from 'react';
+import { ActionBar } from '../components/ActionBar';
+import { Icon } from '../components/Icon';
+import { MoneyInput } from '../components/MoneyInput';
+import { PercentInput } from '../components/PercentInput';
+import { formatCents, MAX_BILL_CENTS, type ItemShare, type PersonShare, type SplitResult } from '../lib/money';
+import { canWebShare, copyText, webShare } from '../lib/share';
+import type { BillDraft, DraftAction, DraftPerson, DraftSummary, TipFields } from '../state/billDraft';
+import { computeResults, summaryText, TIP_PRESETS } from '../state/results';
+
+interface Props {
+  draft: BillDraft;
+  summary: DraftSummary;
+  dispatch: Dispatch<DraftAction>;
+  onBack: () => void;
+  onNewBill: () => void;
+}
+
+type CopyState = 'idle' | 'copied' | 'failed';
+
+const printedAt = () =>
+  new Intl.DateTimeFormat(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(new Date());
+
+export function TipResults({ draft, summary, dispatch, onBack, onNewBill }: Props) {
+  const r = useMemo(() => computeResults(draft, summary), [draft, summary]);
+  const { result } = r;
+  const text = useMemo(() => summaryText(draft, r), [draft, r]);
+  const byId = new Map(draft.people.map((p) => [p.id, p]));
+  const itemCount = Object.values(summary.itemCents).filter((c) => c !== null).length;
+
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+  const [copyState, setCopyState] = useState<CopyState>('idle');
+  const [showPreview, setShowPreview] = useState(false);
+  const shareable = useMemo(canWebShare, []);
+  const stamp = useMemo(printedAt, []);
+
+  // Reset the "Copied!" label after a moment.
+  useEffect(() => {
+    if (copyState === 'idle') return;
+    const t = window.setTimeout(() => setCopyState('idle'), 2500);
+    return () => window.clearTimeout(t);
+  }, [copyState]);
+
+  const isCustom = draft.tipChoice === 'customPercent' || draft.tipChoice === 'customAmount';
+  const isPercent = r.tip.percent !== null;
+  const postTax = draft.tipBase === 'postTax';
+  const setTip = (patch: Partial<TipFields>) => dispatch({ type: 'setTip', patch });
+
+  const copy = async () => {
+    const ok = await copyText(text);
+    setCopyState(ok ? 'copied' : 'failed');
+    if (!ok) setShowPreview(true); // let them copy it by hand
+  };
+
+  const share = async () => {
+    const outcome = await webShare({ title: 'Bill split', text });
+    if (outcome === 'failed') await copy();
+  };
+
+  const newBill = () => {
+    if (window.confirm('Start a new bill? This clears the items, people and tip.')) onNewBill();
+  };
+
+  const toggle = (id: string) =>
+    setExpanded((s) => {
+      const next = new Set(s);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const copyLabel = copyState === 'copied' ? 'Copied!' : copyState === 'failed' ? "Couldn't copy" : 'Copy summary';
+  const copyIcon = copyState === 'copied' ? 'check' : 'copy';
+
+  return (
+    <>
+      <main className="screen">
+        <button type="button" className="text-btn text-btn--muted back-link" onClick={onBack}>
+          <Icon name="arrowLeft" size={18} /> Edit people
+        </button>
+        <h1 className="screen__title">Here's the split</h1>
+
+        {/* ---- Tip ---- */}
+        <section className="card" aria-labelledby="tip-heading">
+          <div className="card__head">
+            <h2 id="tip-heading" className="card__title">
+              Tip
+            </h2>
+            <span className="card__meta card__meta--strong">{formatCents(result.tip)}</span>
+          </div>
+
+          <div className="seg seg--5" role="radiogroup" aria-label="Tip amount">
+            {TIP_PRESETS.map((p) => (
+              <SegButton key={p} on={draft.tipChoice === p} onClick={() => setTip({ tipChoice: p })}>
+                {p}%
+              </SegButton>
+            ))}
+            <SegButton
+              on={isCustom}
+              onClick={() => !isCustom && setTip({ tipChoice: draft.tipAmount ? 'customAmount' : 'customPercent' })}
+            >
+              Custom
+            </SegButton>
+          </div>
+
+          {isCustom && (
+            <div className="tip-custom">
+              <div className="seg seg--2" role="radiogroup" aria-label="Custom tip as">
+                <SegButton on={draft.tipChoice === 'customPercent'} onClick={() => setTip({ tipChoice: 'customPercent' })}>
+                  %
+                </SegButton>
+                <SegButton on={draft.tipChoice === 'customAmount'} onClick={() => setTip({ tipChoice: 'customAmount' })}>
+                  $
+                </SegButton>
+              </div>
+              {draft.tipChoice === 'customPercent' ? (
+                <PercentInput
+                  id="tip-custom"
+                  className="tip-custom__input"
+                  value={draft.tipPercent}
+                  placeholder="22"
+                  aria-label="Custom tip percent"
+                  invalid={!!r.tip.error}
+                  aria-describedby={r.tip.error ? 'tip-error' : undefined}
+                  enterKeyHint="done"
+                  onValueChange={(v) => setTip({ tipPercent: v })}
+                />
+              ) : (
+                <MoneyInput
+                  id="tip-custom"
+                  className="tip-custom__input"
+                  value={draft.tipAmount}
+                  max={MAX_BILL_CENTS}
+                  aria-label="Custom tip amount"
+                  invalid={!!r.tip.error}
+                  aria-describedby={r.tip.error ? 'tip-error' : undefined}
+                  enterKeyHint="done"
+                  onValueChange={(v) => setTip({ tipAmount: v })}
+                />
+              )}
+            </div>
+          )}
+          {r.tip.error && (
+            <p id="tip-error" className="field-error" role="alert">
+              <Icon name="alert" size={14} /> {r.tip.error}
+            </p>
+          )}
+
+          {isPercent ? (
+            <div className="tip-line">
+              <span className="tip-line__text">
+                {r.tip.percent}% of {formatCents(r.tipBaseCents)} {postTax ? 'after tax' : 'before tax'}
+              </span>
+              <button type="button" className="inline-btn" onClick={() => setTip({ tipBase: postTax ? 'preTax' : 'postTax' })}>
+                {postTax ? 'Tip before tax' : 'Tip after tax'}
+              </button>
+            </div>
+          ) : (
+            <p className="tip-line__text tip-line--solo">A fixed amount, shared by what each person ordered</p>
+          )}
+
+          {result.serviceCharge > 0 && result.tip > 0 && (
+            <div className="check check--warn service-warning" role="note">
+              <Icon name="alert" size={16} />
+              <span>
+                This receipt already includes a {formatCents(result.serviceCharge)} service charge. You might be tipping
+                twice.
+                <button
+                  type="button"
+                  className="inline-btn"
+                  onClick={() => setTip({ tipChoice: 'customAmount', tipAmount: '0.00' })}
+                >
+                  Remove tip
+                </button>
+              </span>
+            </div>
+          )}
+        </section>
+
+        {/* ---- The receipt ---- */}
+        <div className="slip-wrap">
+          <section className="slip" aria-labelledby="slip-title">
+            <header className="slip__head">
+              <h2 id="slip-title" className="slip__title">
+                Each person pays
+              </h2>
+              <p className="slip__meta">
+                {stamp} · {draft.people.length} people · {itemCount} {itemCount === 1 ? 'item' : 'items'}
+              </p>
+            </header>
+
+            <ul className="payers">
+              {result.shares.map((share, i) => {
+                const person = byId.get(share.personId)!;
+                const open = expanded.has(person.id);
+                return (
+                  <li key={person.id} className={`payer ${open ? 'is-open' : ''}`}>
+                    <button
+                      type="button"
+                      className="payer__row"
+                      aria-expanded={open}
+                      aria-controls={`breakdown-${person.id}`}
+                      onClick={() => toggle(person.id)}
+                    >
+                      <span className="payer__name">{person.name}</span>
+                      <span className="leader" aria-hidden="true" />
+                      <span className="payer__total">{formatCents(share.total)}</span>
+                      <span className="payer__chev" aria-hidden="true">
+                        <Icon name="chevronDown" />
+                      </span>
+                    </button>
+                    {open && <Breakdown id={`breakdown-${person.id}`} share={share} items={r.items[i]!} person={person} />}
+                  </li>
+                );
+              })}
+            </ul>
+
+            <footer className="slip__total">
+              <div className="slip__total-row">
+                <span className="slip__total-label">Total</span>
+                <span className="leader" aria-hidden="true" />
+                <span className="slip__total-amount">{formatCents(result.total)}</span>
+              </div>
+              <CheckLine sum={r.sumOfTotals} result={result} />
+            </footer>
+          </section>
+        </div>
+
+        {/* ---- After the slip ---- */}
+        <div className="after-slip">
+          {shareable && (
+            <button type="button" className="btn btn--secondary" onClick={copy} aria-live="polite">
+              <Icon name={copyIcon} /> {copyLabel}
+            </button>
+          )}
+          <div className="after-slip__row">
+            <button
+              type="button"
+              className="text-btn text-btn--muted"
+              aria-expanded={showPreview}
+              onClick={() => setShowPreview((v) => !v)}
+            >
+              {showPreview ? 'Hide summary' : 'Preview summary'}
+            </button>
+            <button type="button" className="text-btn text-btn--danger new-bill" onClick={newBill}>
+              Start new bill
+            </button>
+          </div>
+          {showPreview && (
+            <pre className="summary-preview" aria-label="Summary text">
+              {text}
+            </pre>
+          )}
+        </div>
+      </main>
+
+      <ActionBar>
+        <div className="action-bar__sum">
+          <span className="action-bar__label">Bill total</span>
+          <span className="action-bar__amount">{formatCents(result.total)}</span>
+        </div>
+        {shareable ? (
+          <button type="button" className="btn btn--primary" onClick={share}>
+            <Icon name="share" /> Share
+          </button>
+        ) : (
+          <button type="button" className="btn btn--primary" onClick={copy} aria-live="polite">
+            <Icon name={copyIcon} /> {copyLabel}
+          </button>
+        )}
+      </ActionBar>
+    </>
+  );
+}
+
+function SegButton({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" role="radio" aria-checked={on} className={`seg__btn ${on ? 'is-on' : ''}`} onClick={onClick}>
+      {children}
+    </button>
+  );
+}
+
+function Breakdown({ id, share, items, person }: { id: string; share: PersonShare; items: ItemShare[]; person: DraftPerson }) {
+  return (
+    <dl id={id} className="breakdown" aria-label={`${person.name}'s breakdown`}>
+      {items.length === 0 && <Row label="No items" cents={0} />}
+      {items.map((it) => (
+        <Row
+          key={it.itemId}
+          label={
+            <>
+              {it.name}
+              {it.ways > 1 && <span className="breakdown__ways"> · split {it.ways} ways</span>}
+            </>
+          }
+          cents={it.cents}
+        />
+      ))}
+      {share.discount > 0 && <Row label="Discount" cents={-share.discount} extra />}
+      {share.tax > 0 && <Row label="Tax" cents={share.tax} extra />}
+      {share.serviceCharge > 0 && <Row label="Service charge" cents={share.serviceCharge} extra />}
+      {share.tip > 0 && <Row label="Tip" cents={share.tip} extra />}
+      <Row label="Total" cents={share.total} className="breakdown__row--total" />
+    </dl>
+  );
+}
+
+function Row({ label, cents, extra, className }: { label: ReactNode; cents: number; extra?: boolean; className?: string }) {
+  return (
+    <div className={`breakdown__row ${extra ? 'breakdown__row--extra' : ''} ${className ?? ''}`}>
+      <dt>{label}</dt>
+      <span className="leader" aria-hidden="true" />
+      <dd>{formatCents(cents)}</dd>
+    </div>
+  );
+}
+
+function CheckLine({ sum, result }: { sum: number; result: SplitResult }) {
+  const parts = [`items ${formatCents(result.subtotal)}`];
+  if (result.discount) parts.push(`− discount ${formatCents(result.discount)}`);
+  if (result.tax) parts.push(`+ tax ${formatCents(result.tax)}`);
+  if (result.serviceCharge) parts.push(`+ service ${formatCents(result.serviceCharge)}`);
+  if (result.tip) parts.push(`+ tip ${formatCents(result.tip)}`);
+  const ok = sum === result.total;
+  return (
+    <p className={`check-line ${ok ? 'is-ok' : 'is-warn'}`} role="status">
+      <Icon name={ok ? 'check' : 'alert'} size={18} />
+      <span>
+        <strong>
+          {ok
+            ? `Everyone's totals add up to ${formatCents(result.total)}, exactly the bill.`
+            : `Totals add up to ${formatCents(sum)}, but the bill is ${formatCents(result.total)}.`}
+        </strong>
+        <span className="check-line__parts">{parts.join(' ').replace(/^items/, 'Items')}</span>
+      </span>
+    </p>
+  );
+}

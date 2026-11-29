@@ -1,0 +1,391 @@
+import { useEffect, useRef, useState, type Dispatch, type KeyboardEvent, type ReactNode } from 'react';
+import { ActionBar } from '../components/ActionBar';
+import { Icon } from '../components/Icon';
+import { MoneyInput } from '../components/MoneyInput';
+import { PercentInput } from '../components/PercentInput';
+import { Toast } from '../components/Toast';
+import { formatCents, formatPercent, MAX_BILL_CENTS } from '../lib/money';
+import {
+  canContinue,
+  isBlank,
+  type BillDraft,
+  type ChargeField,
+  type DraftAction,
+  type DraftItem,
+  type DraftSummary,
+} from '../state/billDraft';
+
+interface Props {
+  draft: BillDraft;
+  summary: DraftSummary;
+  dispatch: Dispatch<DraftAction>;
+  onNext: () => void;
+}
+
+type FieldRefs = Map<string, { name: HTMLInputElement | null; price: HTMLInputElement | null }>;
+
+export function AddBill({ draft, summary, dispatch, onNext }: Props) {
+  const refs = useRef<FieldRefs>(new Map());
+  const [touched, setTouched] = useState<Set<string>>(() => new Set());
+  const [showAllErrors, setShowAllErrors] = useState(false);
+  const [pendingFocus, setPendingFocus] = useState<string | null>(null);
+  const [undo, setUndo] = useState<{ item: DraftItem; index: number } | null>(null);
+  const [discountOpen, setDiscountOpen] = useState(() => draft.discount.trim() !== '');
+
+  const touch = (key: string) => setTouched((t) => (t.has(key) ? t : new Set(t).add(key)));
+  const shows = (key: string) => showAllErrors || touched.has(key);
+
+  // Focus a row once React has rendered it (after a delete, the next row).
+  useEffect(() => {
+    if (!pendingFocus) return;
+    refs.current.get(pendingFocus)?.name?.focus();
+    setPendingFocus(null);
+  }, [pendingFocus, draft.items]);
+
+  const setRef = (id: string, field: 'name' | 'price') => (el: HTMLInputElement | null) => {
+    const entry = refs.current.get(id) ?? { name: null, price: null };
+    entry[field] = el;
+    if (!entry.name && !entry.price) refs.current.delete(id);
+    else refs.current.set(id, entry);
+  };
+
+  const removeItem = (index: number) => {
+    const item = draft.items[index]!;
+    const next = draft.items[index + 1];
+    dispatch({ type: 'removeItem', id: item.id });
+    setUndo({ item, index });
+    if (next) setPendingFocus(next.id);
+  };
+
+  const onEnter = (e: KeyboardEvent<HTMLInputElement>, go: () => void) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      go();
+    }
+  };
+
+  const tryNext = () => {
+    if (canContinue(summary)) return onNext();
+    setShowAllErrors(true);
+    // Focus the first field with a problem.
+    const badItem = draft.items.find((it) => summary.itemErrors[it.id]);
+    if (badItem) return refs.current.get(badItem.id)?.price?.focus();
+    const badCharge = (['tax', 'taxPercent', 'serviceCharge', 'discount', 'receiptSubtotal'] as const).find(
+      (f) => summary.chargeErrors[f],
+    );
+    if (badCharge) {
+      if (badCharge === 'discount') setDiscountOpen(true);
+      document.getElementById(`charge-${badCharge}`)?.focus();
+    }
+  };
+
+  const startOver = () => {
+    if (window.confirm('Clear this bill and start over?')) {
+      dispatch({ type: 'reset' });
+      setTouched(new Set());
+      setShowAllErrors(false);
+      setDiscountOpen(false);
+      setUndo(null);
+    }
+  };
+
+  const taxIsPercent = draft.taxMode === 'percent';
+  const taxField = taxIsPercent ? 'taxPercent' : 'tax';
+  const taxHint = !taxIsPercent
+    ? 'Total tax on the receipt'
+    : summary.taxRate && !summary.chargeErrors.taxPercent
+      ? `${formatPercent(summary.taxRate)} of ${formatCents(summary.taxBase)} = ${formatCents(summary.tax)}`
+      : 'Rate, e.g. 13 for 13%';
+
+  const switchTaxMode = () => {
+    if (taxIsPercent) {
+      // Carry the computed amount over so switching back doesn't lose it.
+      if (draft.taxPercent.trim() && !summary.chargeErrors.taxPercent) {
+        dispatch({ type: 'setCharge', field: 'tax', value: formatCents(summary.tax).slice(1) });
+      }
+      dispatch({ type: 'setTaxMode', mode: 'amount' });
+    } else {
+      dispatch({ type: 'setTaxMode', mode: 'percent' });
+    }
+    const nextId = taxIsPercent ? 'charge-tax' : 'charge-taxPercent';
+    requestAnimationFrame(() => document.getElementById(nextId)?.focus());
+  };
+
+  const hasCharges = summary.tax > 0 || summary.serviceCharge > 0 || summary.discount > 0;
+  const itemCount = summary.filledItemCount;
+  let filledNumber = 0;
+
+  return (
+    <>
+      <main className="screen">
+        <h1 className="screen__title">What's on the bill?</h1>
+
+        <div className="torn-wrap">
+          <section className="card card--torn" aria-labelledby="items-heading">
+            <div className="card__head">
+              <h2 id="items-heading" className="card__title">
+                Items
+              </h2>
+              {itemCount > 0 && (
+                <span className="card__meta">{itemCount === 1 ? '1 item' : `${itemCount} items`}</span>
+              )}
+            </div>
+  
+            <ol className="item-list">
+              {draft.items.map((item, index) => {
+                const isAddRow = index === draft.items.length - 1 && isBlank(item);
+                if (!isBlank(item)) filledNumber += 1;
+                const label = isAddRow ? 'New item' : `Item ${filledNumber || index + 1}`;
+                const error = summary.itemErrors[item.id];
+                const showError = !!error && shows(item.id);
+                const errorId = `item-error-${item.id}`;
+                const next = draft.items[index + 1];
+                return (
+                  <li key={item.id} className={`item-row ${isAddRow ? 'is-add' : ''} ${showError ? 'has-error' : ''}`}>
+                    <div className="item-row__fields">
+                      {isAddRow && (
+                        <span className="item-row__plus" aria-hidden="true">
+                          <Icon name="plus" size={18} />
+                        </span>
+                      )}
+                      <input
+                        ref={setRef(item.id, 'name')}
+                        className="field item-row__name"
+                        type="text"
+                        value={item.name}
+                        placeholder={isAddRow ? 'Add an item' : label}
+                        aria-label={`${label} name`}
+                        autoComplete="off"
+                        autoCapitalize="sentences"
+                        enterKeyHint="next"
+                        maxLength={60}
+                        onChange={(e) => dispatch({ type: 'updateItem', id: item.id, patch: { name: e.target.value } })}
+                        onKeyDown={(e) => onEnter(e, () => refs.current.get(item.id)?.price?.focus())}
+                      />
+                      <MoneyInput
+                        ref={setRef(item.id, 'price')}
+                        className="item-row__price"
+                        value={item.price}
+                        aria-label={`${label} price`}
+                        aria-describedby={showError ? errorId : undefined}
+                        invalid={showError}
+                        enterKeyHint="next"
+                        onValueChange={(price) => dispatch({ type: 'updateItem', id: item.id, patch: { price } })}
+                        onBlur={() => touch(item.id)}
+                        onKeyDown={(e) => onEnter(e, () => next && refs.current.get(next.id)?.name?.focus())}
+                      />
+                      {isAddRow ? (
+                        <span className="icon-btn-spacer" aria-hidden="true" />
+                      ) : (
+                        <button
+                          type="button"
+                          className="icon-btn icon-btn--danger"
+                          aria-label={`Delete ${item.name.trim() || label}`}
+                          onClick={() => removeItem(index)}
+                        >
+                          <Icon name="trash" />
+                        </button>
+                      )}
+                    </div>
+                    {showError && (
+                      <p id={errorId} className="field-error" role="alert">
+                        <Icon name="alert" size={14} /> {error}
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        </div>
+
+        <section className="card" aria-labelledby="charges-heading">
+          <div className="card__head">
+            <h2 id="charges-heading" className="card__title">
+              Tax &amp; extras
+            </h2>
+          </div>
+
+          <ChargeRow
+            field={taxField}
+            label="Tax"
+            hint={taxHint}
+            percent={taxIsPercent}
+            draft={draft}
+            summary={summary}
+            dispatch={dispatch}
+            showError={shows(`charge-${taxField}`)}
+            onBlur={() => touch(`charge-${taxField}`)}
+            extra={
+              <button type="button" className="text-btn text-btn--small" onClick={switchTaxMode}>
+                {taxIsPercent ? 'Enter the amount instead' : 'Use a % instead'}
+              </button>
+            }
+          />
+          <ChargeRow
+            field="serviceCharge"
+            label="Service charge"
+            hint="Auto-gratuity or fee, if any"
+            draft={draft}
+            summary={summary}
+            dispatch={dispatch}
+            showError={shows('charge-serviceCharge')}
+            onBlur={() => touch('charge-serviceCharge')}
+          />
+          {discountOpen ? (
+            <ChargeRow
+              field="discount"
+              label="Discount"
+              hint="Taken off before tax"
+              draft={draft}
+              summary={summary}
+              dispatch={dispatch}
+              showError={shows('charge-discount')}
+              onBlur={() => touch('charge-discount')}
+              autoFocus={draft.discount === ''}
+            />
+          ) : (
+            <button type="button" className="text-btn" onClick={() => setDiscountOpen(true)}>
+              <Icon name="plus" size={18} /> Add a discount or coupon
+            </button>
+          )}
+        </section>
+
+        <section className="card" aria-labelledby="check-heading">
+          <ChargeRow
+            field="receiptSubtotal"
+            label={<span id="check-heading">Receipt subtotal</span>}
+            hint="Optional — checks your items add up"
+            draft={draft}
+            summary={summary}
+            dispatch={dispatch}
+            showError={shows('charge-receiptSubtotal')}
+            onBlur={() => touch('charge-receiptSubtotal')}
+          />
+          <ReceiptCheck difference={summary.receiptDifference} hasItems={summary.hasPricedItem} />
+        </section>
+
+        {(itemCount > 0 || draft.tax || draft.serviceCharge || draft.discount || draft.receiptSubtotal) && (
+          <button type="button" className="text-btn text-btn--muted start-over" onClick={startOver}>
+            Start over
+          </button>
+        )}
+      </main>
+
+      {undo && (
+        <Toast
+          key={undo.item.id}
+          message={`Removed ${undo.item.name.trim() ? `“${undo.item.name.trim()}”` : 'item'}`}
+          actionLabel="Undo"
+          onDismiss={() => setUndo(null)}
+          onAction={() => {
+            dispatch({ type: 'restoreItem', item: undo.item, index: undo.index });
+            setUndo(null);
+            setPendingFocus(undo.item.id);
+          }}
+        />
+      )}
+
+      <ActionBar>
+          <div className="action-bar__sum" aria-live="polite">
+            <span className="action-bar__label">Subtotal</span>
+            <span className="action-bar__amount">{formatCents(summary.subtotal)}</span>
+            {!summary.hasPricedItem ? (
+              <span className="action-bar__sub">Add an item to continue</span>
+            ) : (
+              hasCharges && (
+                <span className="action-bar__sub">{formatCents(summary.totalBeforeTip)} with tax &amp; extras</span>
+              )
+            )}
+          </div>
+          <button type="button" className="btn btn--primary" disabled={!summary.hasPricedItem} onClick={tryNext}>
+            Next <Icon name="arrowRight" />
+          </button>
+      </ActionBar>
+    </>
+  );
+}
+
+function ChargeRow(props: {
+  field: ChargeField;
+  label: ReactNode;
+  hint: string;
+  /** Rate input (with "%") instead of a money input. */
+  percent?: boolean;
+  /** Shown under the row, e.g. a mode switch. */
+  extra?: ReactNode;
+  draft: BillDraft;
+  summary: DraftSummary;
+  dispatch: Dispatch<DraftAction>;
+  showError: boolean;
+  onBlur: () => void;
+  autoFocus?: boolean;
+}) {
+  const { field, label, hint, percent, extra, draft, summary, dispatch, showError, onBlur, autoFocus } = props;
+  const id = `charge-${field}`;
+  const error = summary.chargeErrors[field];
+  const visible = showError && !!error;
+  return (
+    <div className={`charge-row ${visible ? 'has-error' : ''}`}>
+      <div className="charge-row__main">
+        <label htmlFor={id} className="charge-row__label">
+          <span className="charge-row__name">{label}</span>
+          <span className="charge-row__hint" aria-live={percent ? 'polite' : undefined}>
+            {hint}
+          </span>
+        </label>
+        {percent ? (
+          <PercentInput
+            id={id}
+            className="charge-row__input"
+            value={draft[field]}
+            invalid={visible}
+            aria-describedby={visible ? `${id}-error` : undefined}
+            enterKeyHint="done"
+            onValueChange={(value) => dispatch({ type: 'setCharge', field, value })}
+            onBlur={onBlur}
+          />
+        ) : (
+          <MoneyInput
+            id={id}
+            className="charge-row__input"
+            value={draft[field]}
+            max={MAX_BILL_CENTS}
+            invalid={visible}
+            aria-describedby={visible ? `${id}-error` : undefined}
+            autoFocus={autoFocus}
+            enterKeyHint="done"
+            onValueChange={(value) => dispatch({ type: 'setCharge', field, value })}
+            onBlur={onBlur}
+          />
+        )}
+      </div>
+      {visible && (
+        <p id={`${id}-error`} className="field-error" role="alert">
+          <Icon name="alert" size={14} /> {error}
+        </p>
+      )}
+      {extra}
+    </div>
+  );
+}
+
+function ReceiptCheck({ difference, hasItems }: { difference: number | null; hasItems: boolean }) {
+  if (difference === null || !hasItems) return null;
+  if (difference === 0) {
+    return (
+      <p className="check check--ok">
+        <Icon name="check" size={16} /> Matches your items
+      </p>
+    );
+  }
+  const amount = formatCents(Math.abs(difference));
+  return (
+    <p className="check check--warn">
+      <Icon name="alert" size={16} />
+      {difference > 0
+        ? `Your items are ${amount} less than the receipt. Missing something?`
+        : `Your items are ${amount} more than the receipt. Check for a typo.`}
+    </p>
+  );
+}
