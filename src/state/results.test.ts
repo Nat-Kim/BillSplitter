@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { draftReducer, emptyDraft, summarize, type BillDraft, type DraftAction, type TipFields } from './billDraft';
-import { computeResults, summaryText, tipFromDraft } from './results';
+import { computeResults, personSlipText, summaryText, tipFromDraft } from './results';
 
 /** CALCULATIONS.md Example 1 as the user would enter it. */
 function example1(tip: Partial<TipFields> = {}, extra: Partial<BillDraft> = {}): BillDraft {
@@ -112,5 +112,38 @@ describe('summaryText', () => {
   it('leaves out a $0 tip', () => {
     const d = example1({ tipChoice: 'customAmount', tipAmount: '0' });
     expect(summaryText(d, results(d))).toContain('Items $98.50 + tax $12.81\n');
+  });
+});
+
+describe('personSlipText', () => {
+  it("lists one person's items, tax and tip, adding up to their total", () => {
+    const d = example1();
+    expect(personSlipText(d, results(d), 0)).toBe(
+      [
+        'Alice owes $51.54',
+        '',
+        '• Burger: $15.00',
+        '• Nachos (split 3 ways): $4.34',
+        '• Wine (split 2 ways): $20.00',
+        '• Tax: $5.12',
+        '• Tip: $7.08',
+        '',
+        'Bill total $129.04 · Split with SplitIt',
+      ].join('\n'),
+    );
+  });
+
+  it('includes discount and service charge shares when there are any', () => {
+    const d = example1({}, { discount: '10', serviceCharge: '5' });
+    const r = results(d);
+    const text = personSlipText(d, r, 1);
+    expect(text).toMatch(/^Bob owes \$/);
+    expect(text).toContain('• Discount: −$');
+    expect(text).toContain('• Service charge: $');
+  });
+
+  it('returns an empty string for an unknown index', () => {
+    const d = example1();
+    expect(personSlipText(d, results(d), 9)).toBe('');
   });
 });

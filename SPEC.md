@@ -15,6 +15,7 @@ Split a restaurant bill fairly: everyone pays for what they had, plus their prop
 - Check line: everyone's totals add up to exactly the bill (items − discount + tax + service + tip).
 - Warning when the receipt has a service charge and a tip is also set, with a one-tap "Remove tip".
 - "Copy summary" (plain text for group chats; clipboard fallback for non-https pages; preview shown if copying fails) and a native Share button on touch devices that support it (https only).
+- "Copy <name>'s slip": plain text of one person's breakdown (their items, discount, tax, service charge, tip and total), to send to just that person.
 - "Start new bill" clears everything (with confirm).
 - Bill is saved in `localStorage` so a refresh doesn't lose it. "New bill" clears it.
 
@@ -38,7 +39,7 @@ Split a restaurant bill fairly: everyone pays for what they had, plus their prop
 - Pick a tip option; tip amount shown in dollars, with "18% of $98.50 (before tax)".
 - Each person's total, tap to expand the breakdown.
 - Check line confirms the totals match the bill; footer shows the bill total.
-- Copy summary / Share. "Edit people" to go back, "Start new bill" to start over.
+- Copy summary / Share, plus a copy button per person for their own slip. "Edit people" to go back, "Start new bill" to start over.
 
 ## Edge cases
 | Case | Behavior |

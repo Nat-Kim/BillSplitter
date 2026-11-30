@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, type Dispatch, type KeyboardEvent, type ReactNode } from 'react';
-import { ActionBar } from '../components/ActionBar';
+import { ActionBar, PanelFooter } from '../components/ActionBar';
 import { Icon } from '../components/Icon';
+import { BillReceipt } from '../components/LiveReceipt';
+import { ReceiptHeader, usePrintedAt } from '../components/Receipt';
 import { MoneyInput } from '../components/MoneyInput';
+import { useIsWide } from '../components/useIsWide';
 import { PercentInput } from '../components/PercentInput';
 import { Toast } from '../components/Toast';
 import { formatCents, formatPercent, MAX_BILL_CENTS } from '../lib/money';
@@ -31,6 +34,9 @@ export function AddBill({ draft, summary, dispatch, onNext }: Props) {
   const [pendingFocus, setPendingFocus] = useState<string | null>(null);
   const [undo, setUndo] = useState<{ item: DraftItem; index: number } | null>(null);
   const [discountOpen, setDiscountOpen] = useState(() => draft.discount.trim() !== '');
+  const [focusedId, setFocusedId] = useState<string | null>(null);
+  const printedAt = usePrintedAt();
+  const wide = useIsWide();
 
   const touch = (key: string) => setTouched((t) => (t.has(key) ? t : new Set(t).add(key)));
   const shows = (key: string) => showAllErrors || touched.has(key);
@@ -115,13 +121,33 @@ export function AddBill({ draft, summary, dispatch, onNext }: Props) {
   const itemCount = summary.filledItemCount;
   let filledNumber = 0;
 
+  const footer = (
+    <>
+      <div className="action-bar__sum" aria-live="polite">
+        <span className="action-bar__label">Subtotal</span>
+        <span className="action-bar__amount">{formatCents(summary.subtotal)}</span>
+        {!summary.hasPricedItem ? (
+          <span className="action-bar__sub">Add an item to continue</span>
+        ) : (
+          hasCharges && (
+            <span className="action-bar__sub">{formatCents(summary.totalBeforeTip)} with tax &amp; extras</span>
+          )
+        )}
+      </div>
+      <button type="button" className="btn btn--primary" disabled={!summary.hasPricedItem} onClick={tryNext}>
+        Next <Icon name="arrowRight" />
+      </button>
+    </>
+  );
+
   return (
     <>
-      <main className="screen">
-        <h1 className="screen__title">What's on the bill?</h1>
+      <div className="layout">
+        <main className="screen sheet">
+          <ReceiptHeader meta={`Bill · ${printedAt}`} />
+          <h1 className="screen__title screen__title--wide">What's on the bill?</h1>
 
-        <div className="torn-wrap">
-          <section className="card card--torn" aria-labelledby="items-heading">
+          <section className="card" aria-labelledby="items-heading">
             <div className="card__head">
               <h2 id="items-heading" className="card__title">
                 Items
@@ -131,6 +157,10 @@ export function AddBill({ draft, summary, dispatch, onNext }: Props) {
               )}
             </div>
   
+            <div className="item-cols only-wide" aria-hidden="true">
+              <span>Item</span>
+              <span>Price</span>
+            </div>
             <ol className="item-list">
               {draft.items.map((item, index) => {
                 const isAddRow = index === draft.items.length - 1 && isBlank(item);
@@ -141,7 +171,12 @@ export function AddBill({ draft, summary, dispatch, onNext }: Props) {
                 const errorId = `item-error-${item.id}`;
                 const next = draft.items[index + 1];
                 return (
-                  <li key={item.id} className={`item-row ${isAddRow ? 'is-add' : ''} ${showError ? 'has-error' : ''}`}>
+                  <li
+                    key={item.id}
+                    className={`item-row ${isAddRow ? 'is-add' : ''} ${showError ? 'has-error' : ''}`}
+                    onFocus={() => setFocusedId(item.id)}
+                    onBlur={() => setFocusedId(null)}
+                  >
                     <div className="item-row__fields">
                       {isAddRow && (
                         <span className="item-row__plus" aria-hidden="true">
@@ -197,80 +232,85 @@ export function AddBill({ draft, summary, dispatch, onNext }: Props) {
               })}
             </ol>
           </section>
-        </div>
 
-        <section className="card" aria-labelledby="charges-heading">
-          <div className="card__head">
-            <h2 id="charges-heading" className="card__title">
-              Tax &amp; extras
-            </h2>
-          </div>
+          <section className="card charges" aria-labelledby="charges-heading">
+            <div className="card__head">
+              <h2 id="charges-heading" className="card__title">
+                Tax &amp; extras
+              </h2>
+            </div>
 
-          <ChargeRow
-            field={taxField}
-            label="Tax"
-            hint={taxHint}
-            percent={taxIsPercent}
-            draft={draft}
-            summary={summary}
-            dispatch={dispatch}
-            showError={shows(`charge-${taxField}`)}
-            onBlur={() => touch(`charge-${taxField}`)}
-            extra={
-              <button type="button" className="text-btn text-btn--small" onClick={switchTaxMode}>
-                {taxIsPercent ? 'Enter the amount instead' : 'Use a % instead'}
-              </button>
-            }
-          />
-          <ChargeRow
-            field="serviceCharge"
-            label="Service charge"
-            hint="Auto-gratuity or fee, if any"
-            draft={draft}
-            summary={summary}
-            dispatch={dispatch}
-            showError={shows('charge-serviceCharge')}
-            onBlur={() => touch('charge-serviceCharge')}
-          />
-          {discountOpen ? (
             <ChargeRow
-              field="discount"
-              label="Discount"
-              hint="Taken off before tax"
+              field={taxField}
+              label="Tax"
+              hint={taxHint}
+              percent={taxIsPercent}
               draft={draft}
               summary={summary}
               dispatch={dispatch}
-              showError={shows('charge-discount')}
-              onBlur={() => touch('charge-discount')}
-              autoFocus={draft.discount === ''}
+              showError={shows(`charge-${taxField}`)}
+              onBlur={() => touch(`charge-${taxField}`)}
+              extra={
+                <button type="button" className="text-btn text-btn--small" onClick={switchTaxMode}>
+                  {taxIsPercent ? 'Enter the amount instead' : 'Use a % instead'}
+                </button>
+              }
             />
-          ) : (
-            <button type="button" className="text-btn" onClick={() => setDiscountOpen(true)}>
-              <Icon name="plus" size={18} /> Add a discount or coupon
+            <ChargeRow
+              field="serviceCharge"
+              label="Service charge"
+              hint="Auto-gratuity or fee, if any"
+              draft={draft}
+              summary={summary}
+              dispatch={dispatch}
+              showError={shows('charge-serviceCharge')}
+              onBlur={() => touch('charge-serviceCharge')}
+            />
+            {discountOpen ? (
+              <ChargeRow
+                field="discount"
+                label="Discount"
+                hint="Taken off before tax"
+                draft={draft}
+                summary={summary}
+                dispatch={dispatch}
+                showError={shows('charge-discount')}
+                onBlur={() => touch('charge-discount')}
+                autoFocus={draft.discount === ''}
+              />
+            ) : (
+              <button type="button" className="text-btn" onClick={() => setDiscountOpen(true)}>
+                <Icon name="plus" size={18} /> Add a discount or coupon
+              </button>
+            )}
+          </section>
+
+          <section className="card charges" aria-labelledby="check-heading">
+            <ChargeRow
+              field="receiptSubtotal"
+              label={<span id="check-heading">Receipt subtotal</span>}
+              hint="Optional — checks your items add up"
+              draft={draft}
+              summary={summary}
+              dispatch={dispatch}
+              showError={shows('charge-receiptSubtotal')}
+              onBlur={() => touch('charge-receiptSubtotal')}
+            />
+            <ReceiptCheck difference={summary.receiptDifference} hasItems={summary.hasPricedItem} />
+          </section>
+
+          {(itemCount > 0 || draft.tax || draft.serviceCharge || draft.discount || draft.receiptSubtotal) && (
+            <button type="button" className="text-btn text-btn--muted start-over" onClick={startOver}>
+              Start over
             </button>
           )}
-        </section>
+          {wide && <PanelFooter>{footer}</PanelFooter>}
+        </main>
 
-        <section className="card" aria-labelledby="check-heading">
-          <ChargeRow
-            field="receiptSubtotal"
-            label={<span id="check-heading">Receipt subtotal</span>}
-            hint="Optional — checks your items add up"
-            draft={draft}
-            summary={summary}
-            dispatch={dispatch}
-            showError={shows('charge-receiptSubtotal')}
-            onBlur={() => touch('charge-receiptSubtotal')}
-          />
-          <ReceiptCheck difference={summary.receiptDifference} hasItems={summary.hasPricedItem} />
-        </section>
-
-        {(itemCount > 0 || draft.tax || draft.serviceCharge || draft.discount || draft.receiptSubtotal) && (
-          <button type="button" className="text-btn text-btn--muted start-over" onClick={startOver}>
-            Start over
-          </button>
-        )}
-      </main>
+        <aside className="receipt-col only-wide" aria-label="Receipt preview">
+          <BillReceipt draft={draft} summary={summary} focusedId={focusedId} />
+        </aside>
+      </div>
 
       {undo && (
         <Toast
@@ -286,22 +326,7 @@ export function AddBill({ draft, summary, dispatch, onNext }: Props) {
         />
       )}
 
-      <ActionBar>
-          <div className="action-bar__sum" aria-live="polite">
-            <span className="action-bar__label">Subtotal</span>
-            <span className="action-bar__amount">{formatCents(summary.subtotal)}</span>
-            {!summary.hasPricedItem ? (
-              <span className="action-bar__sub">Add an item to continue</span>
-            ) : (
-              hasCharges && (
-                <span className="action-bar__sub">{formatCents(summary.totalBeforeTip)} with tax &amp; extras</span>
-              )
-            )}
-          </div>
-          <button type="button" className="btn btn--primary" disabled={!summary.hasPricedItem} onClick={tryNext}>
-            Next <Icon name="arrowRight" />
-          </button>
-      </ActionBar>
+      {!wide && <ActionBar>{footer}</ActionBar>}
     </>
   );
 }

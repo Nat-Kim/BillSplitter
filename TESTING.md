@@ -34,7 +34,8 @@ Tax: `12.81`. Receipt subtotal (optional): `98.50`.
 
 - [ ] Nachos tray says "Split 3 ways · $4.34 / $4.33"
 - [ ] People chips: Alice **$39.34**, Bob **$42.83**, Cara **$16.33**
-- [ ] Before tip: Alice **$44.46**, Bob **$48.40**, Cara **$18.45**, footer **$111.31**
+- [ ] Before tip: Alice **$44.46**, Bob **$48.40**, Cara **$18.45**, footer **$111.31** (phone: "Before tip" section; desktop ≥ 960px: PER PERSON on the receipt)
+- [ ] Desktop: while an item is unassigned, the receipt prints it in red with "NEEDS SOMEONE" and per-person totals show `--.--`
 
 **Step 3 — Tip.**
 
@@ -45,8 +46,20 @@ Tax: `12.81`. Receipt subtotal (optional): `98.50`.
 | 18%, **after tax** | $52.46 | $57.12 | $21.77 | $131.35 |
 | Custom → $ → `30` | $56.44 | $61.45 | $23.42 | $141.31 |
 
-- [ ] Check line always says "…exactly the bill."
-- [ ] Tap Alice (at 18% before tax): Burger $15.00 · Nachos split 3 ways $4.34 · Wine split 2 ways $20.00 · Tax $5.12 · Tip $7.08 · Total $51.54
+- [ ] Check line always says "…exactly the bill." (desktop: the proof strip under the slips says "Exactly the bill, to the cent")
+- [ ] Tap Alice (at 18% before tax): Burger $15.00 · Nachos split 3 ways $4.34 · Wine split 2 ways $20.00 · Tax $5.12 · Tip $7.08 · Total $51.54 (desktop: the same lines are on Alice's slip)
+- [ ] Copy Alice's slip (in her breakdown on a phone, under her slip on desktop), paste somewhere:
+  ```
+  Alice owes $51.54
+
+  • Burger: $15.00
+  • Nachos (split 3 ways): $4.34
+  • Wine (split 2 ways): $20.00
+  • Tax: $5.12
+  • Tip: $7.08
+
+  Bill total $129.04 · Split with SplitIt
+  ```
 - [ ] Custom → % → `17.5` shows "Use a whole number from 0 to 100"
 - [ ] Copy summary (back on 18%), paste somewhere:
   ```

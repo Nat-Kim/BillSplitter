@@ -21,12 +21,12 @@ export function App() {
   };
 
   return (
-    <div className="app">
+    <div className={`app app--step${step}`}>
       <TopBar />
       <StepIndicator current={step} />
       {step === 1 && <AddBill draft={draft} summary={summary} dispatch={dispatch} onNext={() => go(2)} />}
       {step === 2 && (
-        <AssignPeople draft={draft} assign={assign} dispatch={dispatch} onBack={() => go(1)} onNext={() => go(3)} />
+        <AssignPeople draft={draft} summary={summary} assign={assign} dispatch={dispatch} onBack={() => go(1)} onNext={() => go(3)} />
       )}
       {step === 3 && (
         <TipResults

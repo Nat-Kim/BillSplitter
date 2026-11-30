@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useState, type Dispatch, type ReactNode } from 'react';
-import { ActionBar } from '../components/ActionBar';
+import { ActionBar, PanelFooter } from '../components/ActionBar';
+import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
 import { MoneyInput } from '../components/MoneyInput';
 import { PercentInput } from '../components/PercentInput';
+import { useIsWide } from '../components/useIsWide';
+import { Paper, plain, ReceiptLine, Rule } from '../components/Receipt';
 import { formatCents, MAX_BILL_CENTS, type ItemShare, type PersonShare, type SplitResult } from '../lib/money';
 import { canWebShare, copyText, webShare } from '../lib/share';
 import type { BillDraft, DraftAction, DraftPerson, DraftSummary, TipFields } from '../state/billDraft';
-import { computeResults, summaryText, TIP_PRESETS } from '../state/results';
+import { computeResults, personSlipText, summaryText, TIP_PRESETS } from '../state/results';
 
 interface Props {
   draft: BillDraft;
@@ -17,6 +20,9 @@ interface Props {
 }
 
 type CopyState = 'idle' | 'copied' | 'failed';
+
+/** How much each desktop slip is rotated, cycling: paper dropped on a table. */
+const SLIP_TILTS = [-1.2, 0.8, -0.4, 1, -0.7, 0.5];
 
 const printedAt = () =>
   new Intl.DateTimeFormat(undefined, {
@@ -37,7 +43,9 @@ export function TipResults({ draft, summary, dispatch, onBack, onNewBill }: Prop
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [copyState, setCopyState] = useState<CopyState>('idle');
   const [showPreview, setShowPreview] = useState(false);
+  const [slipCopy, setSlipCopy] = useState<{ personId: string; ok: boolean } | null>(null);
   const shareable = useMemo(canWebShare, []);
+  const wide = useIsWide();
   const stamp = useMemo(printedAt, []);
 
   // Reset the "Copied!" label after a moment.
@@ -46,6 +54,12 @@ export function TipResults({ draft, summary, dispatch, onBack, onNewBill }: Prop
     const t = window.setTimeout(() => setCopyState('idle'), 2500);
     return () => window.clearTimeout(t);
   }, [copyState]);
+
+  useEffect(() => {
+    if (!slipCopy) return;
+    const t = window.setTimeout(() => setSlipCopy(null), 2500);
+    return () => window.clearTimeout(t);
+  }, [slipCopy]);
 
   const isCustom = draft.tipChoice === 'customPercent' || draft.tipChoice === 'customAmount';
   const isPercent = r.tip.percent !== null;
@@ -57,6 +71,15 @@ export function TipResults({ draft, summary, dispatch, onBack, onNewBill }: Prop
     setCopyState(ok ? 'copied' : 'failed');
     if (!ok) setShowPreview(true); // let them copy it by hand
   };
+
+  const copySlip = async (index: number, personId: string) => {
+    const ok = await copyText(personSlipText(draft, r, index));
+    setSlipCopy({ personId, ok });
+  };
+
+  const slipLabel = (person: DraftPerson) =>
+    slipCopy?.personId === person.id ? (slipCopy.ok ? 'Copied!' : "Couldn't copy") : `Copy ${person.name}'s slip`;
+  const slipIcon = (person: DraftPerson) => (slipCopy?.personId === person.id && slipCopy.ok ? 'check' : 'copy');
 
   const share = async () => {
     const outcome = await webShare({ title: 'Bill split', text });
@@ -78,114 +101,132 @@ export function TipResults({ draft, summary, dispatch, onBack, onNewBill }: Prop
   const copyLabel = copyState === 'copied' ? 'Copied!' : copyState === 'failed' ? "Couldn't copy" : 'Copy summary';
   const copyIcon = copyState === 'copied' ? 'check' : 'copy';
 
+  const footer = (
+    <>
+      <div className="action-bar__sum">
+        <span className="action-bar__label">Bill total</span>
+        <span className="action-bar__amount">{formatCents(result.total)}</span>
+      </div>
+      {shareable ? (
+        <button type="button" className="btn btn--primary" onClick={share}>
+          <Icon name="share" /> Share
+        </button>
+      ) : (
+        <button type="button" className="btn btn--primary" onClick={copy} aria-live="polite">
+          <Icon name={copyIcon} /> {copyLabel}
+        </button>
+      )}
+    </>
+  );
+
   return (
     <>
-      <main className="screen">
-        <button type="button" className="text-btn text-btn--muted back-link" onClick={onBack}>
-          <Icon name="arrowLeft" size={18} /> Edit people
-        </button>
-        <h1 className="screen__title">Here's the split</h1>
+      <div className="layout layout--results">
+        <main className="screen sheet">
+          <button type="button" className="text-btn text-btn--muted back-link" onClick={onBack}>
+            <Icon name="arrowLeft" size={18} /> Edit people
+          </button>
+          <h1 className="screen__title">Here's the split</h1>
 
-        {/* ---- Tip ---- */}
-        <section className="card" aria-labelledby="tip-heading">
-          <div className="card__head">
-            <h2 id="tip-heading" className="card__title">
-              Tip
-            </h2>
-            <span className="card__meta card__meta--strong">{formatCents(result.tip)}</span>
-          </div>
+          {/* ---- Tip ---- */}
+          <section className="card" aria-labelledby="tip-heading">
+            <div className="card__head">
+              <h2 id="tip-heading" className="card__title">
+                Tip
+              </h2>
+              <span className="card__meta card__meta--strong">{formatCents(result.tip)}</span>
+            </div>
 
-          <div className="seg seg--5" role="radiogroup" aria-label="Tip amount">
-            {TIP_PRESETS.map((p) => (
-              <SegButton key={p} on={draft.tipChoice === p} onClick={() => setTip({ tipChoice: p })}>
-                {p}%
+            <div className="seg seg--5" role="radiogroup" aria-label="Tip amount">
+              {TIP_PRESETS.map((p) => (
+                <SegButton key={p} on={draft.tipChoice === p} onClick={() => setTip({ tipChoice: p })}>
+                  {p}%
+                </SegButton>
+              ))}
+              <SegButton
+                on={isCustom}
+                onClick={() => !isCustom && setTip({ tipChoice: draft.tipAmount ? 'customAmount' : 'customPercent' })}
+              >
+                Custom
               </SegButton>
-            ))}
-            <SegButton
-              on={isCustom}
-              onClick={() => !isCustom && setTip({ tipChoice: draft.tipAmount ? 'customAmount' : 'customPercent' })}
-            >
-              Custom
-            </SegButton>
-          </div>
+            </div>
 
-          {isCustom && (
-            <div className="tip-custom">
-              <div className="seg seg--2" role="radiogroup" aria-label="Custom tip as">
-                <SegButton on={draft.tipChoice === 'customPercent'} onClick={() => setTip({ tipChoice: 'customPercent' })}>
-                  %
-                </SegButton>
-                <SegButton on={draft.tipChoice === 'customAmount'} onClick={() => setTip({ tipChoice: 'customAmount' })}>
-                  $
-                </SegButton>
+            {isCustom && (
+              <div className="tip-custom">
+                <div className="seg seg--2" role="radiogroup" aria-label="Custom tip as">
+                  <SegButton on={draft.tipChoice === 'customPercent'} onClick={() => setTip({ tipChoice: 'customPercent' })}>
+                    %
+                  </SegButton>
+                  <SegButton on={draft.tipChoice === 'customAmount'} onClick={() => setTip({ tipChoice: 'customAmount' })}>
+                    $
+                  </SegButton>
+                </div>
+                {draft.tipChoice === 'customPercent' ? (
+                  <PercentInput
+                    id="tip-custom"
+                    className="tip-custom__input"
+                    value={draft.tipPercent}
+                    placeholder="22"
+                    aria-label="Custom tip percent"
+                    invalid={!!r.tip.error}
+                    aria-describedby={r.tip.error ? 'tip-error' : undefined}
+                    enterKeyHint="done"
+                    onValueChange={(v) => setTip({ tipPercent: v })}
+                  />
+                ) : (
+                  <MoneyInput
+                    id="tip-custom"
+                    className="tip-custom__input"
+                    value={draft.tipAmount}
+                    max={MAX_BILL_CENTS}
+                    aria-label="Custom tip amount"
+                    invalid={!!r.tip.error}
+                    aria-describedby={r.tip.error ? 'tip-error' : undefined}
+                    enterKeyHint="done"
+                    onValueChange={(v) => setTip({ tipAmount: v })}
+                  />
+                )}
               </div>
-              {draft.tipChoice === 'customPercent' ? (
-                <PercentInput
-                  id="tip-custom"
-                  className="tip-custom__input"
-                  value={draft.tipPercent}
-                  placeholder="22"
-                  aria-label="Custom tip percent"
-                  invalid={!!r.tip.error}
-                  aria-describedby={r.tip.error ? 'tip-error' : undefined}
-                  enterKeyHint="done"
-                  onValueChange={(v) => setTip({ tipPercent: v })}
-                />
-              ) : (
-                <MoneyInput
-                  id="tip-custom"
-                  className="tip-custom__input"
-                  value={draft.tipAmount}
-                  max={MAX_BILL_CENTS}
-                  aria-label="Custom tip amount"
-                  invalid={!!r.tip.error}
-                  aria-describedby={r.tip.error ? 'tip-error' : undefined}
-                  enterKeyHint="done"
-                  onValueChange={(v) => setTip({ tipAmount: v })}
-                />
-              )}
-            </div>
-          )}
-          {r.tip.error && (
-            <p id="tip-error" className="field-error" role="alert">
-              <Icon name="alert" size={14} /> {r.tip.error}
-            </p>
-          )}
+            )}
+            {r.tip.error && (
+              <p id="tip-error" className="field-error" role="alert">
+                <Icon name="alert" size={14} /> {r.tip.error}
+              </p>
+            )}
 
-          {isPercent ? (
-            <div className="tip-line">
-              <span className="tip-line__text">
-                {r.tip.percent}% of {formatCents(r.tipBaseCents)} {postTax ? 'after tax' : 'before tax'}
-              </span>
-              <button type="button" className="inline-btn" onClick={() => setTip({ tipBase: postTax ? 'preTax' : 'postTax' })}>
-                {postTax ? 'Tip before tax' : 'Tip after tax'}
-              </button>
-            </div>
-          ) : (
-            <p className="tip-line__text tip-line--solo">A fixed amount, shared by what each person ordered</p>
-          )}
-
-          {result.serviceCharge > 0 && result.tip > 0 && (
-            <div className="check check--warn service-warning" role="note">
-              <Icon name="alert" size={16} />
-              <span>
-                This receipt already includes a {formatCents(result.serviceCharge)} service charge. You might be tipping
-                twice.
-                <button
-                  type="button"
-                  className="inline-btn"
-                  onClick={() => setTip({ tipChoice: 'customAmount', tipAmount: '0.00' })}
-                >
-                  Remove tip
+            {isPercent ? (
+              <div className="tip-line">
+                <span className="tip-line__text">
+                  {r.tip.percent}% of {formatCents(r.tipBaseCents)} {postTax ? 'after tax' : 'before tax'}
+                </span>
+                <button type="button" className="inline-btn" onClick={() => setTip({ tipBase: postTax ? 'preTax' : 'postTax' })}>
+                  {postTax ? 'Tip before tax' : 'Tip after tax'}
                 </button>
-              </span>
-            </div>
-          )}
-        </section>
+              </div>
+            ) : (
+              <p className="tip-line__text tip-line--solo">A fixed amount, shared by what each person ordered</p>
+            )}
 
-        {/* ---- The receipt ---- */}
-        <div className="slip-wrap">
-          <section className="slip" aria-labelledby="slip-title">
+            {result.serviceCharge > 0 && result.tip > 0 && (
+              <div className="check check--warn service-warning" role="note">
+                <Icon name="alert" size={16} />
+                <span>
+                  This receipt already includes a {formatCents(result.serviceCharge)} service charge. You might be tipping
+                  twice.
+                  <button
+                    type="button"
+                    className="inline-btn"
+                    onClick={() => setTip({ tipChoice: 'customAmount', tipAmount: '0.00' })}
+                  >
+                    Remove tip
+                  </button>
+                </span>
+              </div>
+            )}
+          </section>
+
+          {/* ---- The slip (phones; desktop shows one slip per person instead) ---- */}
+          <section className="card slip only-narrow" aria-labelledby="slip-title">
             <header className="slip__head">
               <h2 id="slip-title" className="slip__title">
                 Each person pays
@@ -208,6 +249,7 @@ export function TipResults({ draft, summary, dispatch, onBack, onNewBill }: Prop
                       aria-controls={`breakdown-${person.id}`}
                       onClick={() => toggle(person.id)}
                     >
+                      <Avatar person={person} />
                       <span className="payer__name">{person.name}</span>
                       <span className="leader" aria-hidden="true" />
                       <span className="payer__total">{formatCents(share.total)}</span>
@@ -215,7 +257,18 @@ export function TipResults({ draft, summary, dispatch, onBack, onNewBill }: Prop
                         <Icon name="chevronDown" />
                       </span>
                     </button>
-                    {open && <Breakdown id={`breakdown-${person.id}`} share={share} items={r.items[i]!} person={person} />}
+                    {open && (
+                      <Breakdown id={`breakdown-${person.id}`} share={share} items={r.items[i]!} person={person}>
+                        <button
+                          type="button"
+                          className="text-btn copy-slip"
+                          aria-live="polite"
+                          onClick={() => copySlip(i, person.id)}
+                        >
+                          <Icon name={slipIcon(person)} size={18} /> {slipLabel(person)}
+                        </button>
+                      </Breakdown>
+                    )}
                   </li>
                 );
               })}
@@ -230,51 +283,88 @@ export function TipResults({ draft, summary, dispatch, onBack, onNewBill }: Prop
               <CheckLine sum={r.sumOfTotals} result={result} />
             </footer>
           </section>
-        </div>
 
-        {/* ---- After the slip ---- */}
-        <div className="after-slip">
-          {shareable && (
-            <button type="button" className="btn btn--secondary" onClick={copy} aria-live="polite">
-              <Icon name={copyIcon} /> {copyLabel}
-            </button>
-          )}
-          <div className="after-slip__row">
-            <button
-              type="button"
-              className="text-btn text-btn--muted"
-              aria-expanded={showPreview}
-              onClick={() => setShowPreview((v) => !v)}
-            >
-              {showPreview ? 'Hide summary' : 'Preview summary'}
-            </button>
-            <button type="button" className="text-btn text-btn--danger new-bill" onClick={newBill}>
-              Start new bill
-            </button>
+          {/* ---- Bill summary (desktop panel) ---- */}
+          <section className="card only-wide" aria-labelledby="sum-heading">
+            <div className="card__head">
+              <h2 id="sum-heading" className="card__title">
+                Bill
+              </h2>
+            </div>
+            <dl className="bill-sum">
+              <SumRow label="Items" cents={result.subtotal} />
+              {result.discount > 0 && <SumRow label="Discount" cents={-result.discount} />}
+              {result.tax > 0 && <SumRow label="Tax" cents={result.tax} />}
+              {result.serviceCharge > 0 && <SumRow label="Service charge" cents={result.serviceCharge} />}
+              <SumRow label="Tip" cents={result.tip} />
+              <SumRow label="Bill total" cents={result.total} total />
+            </dl>
+          </section>
+
+          {wide && <PanelFooter>{footer}</PanelFooter>}
+
+          {/* ---- After the slip ---- */}
+          <div className="after-slip">
+            {shareable && !wide && (
+              <button type="button" className="btn btn--secondary" onClick={copy} aria-live="polite">
+                <Icon name={copyIcon} /> {copyLabel}
+              </button>
+            )}
+            <div className="after-slip__row">
+              <button
+                type="button"
+                className="text-btn text-btn--muted"
+                aria-expanded={showPreview}
+                onClick={() => setShowPreview((v) => !v)}
+              >
+                {showPreview ? 'Hide summary' : 'Preview summary'}
+              </button>
+              <button type="button" className="text-btn text-btn--danger new-bill" onClick={newBill}>
+                Start new bill
+              </button>
+            </div>
+            {showPreview && (
+              <pre className="summary-preview" aria-label="Summary text">
+                {text}
+              </pre>
+            )}
           </div>
-          {showPreview && (
-            <pre className="summary-preview" aria-label="Summary text">
-              {text}
-            </pre>
-          )}
-        </div>
-      </main>
+        </main>
 
-      <ActionBar>
-        <div className="action-bar__sum">
-          <span className="action-bar__label">Bill total</span>
-          <span className="action-bar__amount">{formatCents(result.total)}</span>
-        </div>
-        {shareable ? (
-          <button type="button" className="btn btn--primary" onClick={share}>
-            <Icon name="share" /> Share
-          </button>
-        ) : (
-          <button type="button" className="btn btn--primary" onClick={copy} aria-live="polite">
-            <Icon name={copyIcon} /> {copyLabel}
-          </button>
-        )}
-      </ActionBar>
+        {/* ---- Desktop: one torn-off slip per person ---- */}
+        <section className="slips-col only-wide" aria-labelledby="slips-heading">
+          <div className="slips-col__head">
+            <h2 id="slips-heading" className="slips-col__title">
+              Each person's slip
+            </h2>
+            <span className="slips-col__hint">Copy one to send it to that person</span>
+          </div>
+          <ul className="slips">
+            {result.shares.map((share, i) => {
+              const person = byId.get(share.personId)!;
+              return (
+                <li key={person.id} className="slips__item">
+                  <PersonSlip person={person} share={share} items={r.items[i]!} tilt={SLIP_TILTS[i % SLIP_TILTS.length]!} />
+                  <button type="button" className="text-btn copy-slip" aria-live="polite" onClick={() => copySlip(i, person.id)}>
+                    <Icon name={slipIcon(person)} size={18} /> {slipLabel(person)}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <p className={`proof ${r.sumOfTotals === result.total ? 'is-ok' : 'is-warn'}`} role="status">
+            <span className="proof__sum">
+              {result.shares.map((s) => plain(s.total)).join(' + ')} = <strong>{formatCents(r.sumOfTotals)}</strong>
+            </span>
+            <span className="proof__verdict">
+              <Icon name={r.sumOfTotals === result.total ? 'check' : 'alert'} size={18} />
+              {r.sumOfTotals === result.total ? 'Exactly the bill, to the cent' : `But the bill is ${formatCents(result.total)}`}
+            </span>
+          </p>
+        </section>
+      </div>
+
+      {!wide && <ActionBar>{footer}</ActionBar>}
     </>
   );
 }
@@ -287,9 +377,11 @@ function SegButton({ on, onClick, children }: { on: boolean; onClick: () => void
   );
 }
 
-function Breakdown({ id, share, items, person }: { id: string; share: PersonShare; items: ItemShare[]; person: DraftPerson }) {
+function Breakdown(props: { id: string; share: PersonShare; items: ItemShare[]; person: DraftPerson; children?: ReactNode }) {
+  const { id, share, items, person, children } = props;
   return (
-    <dl id={id} className="breakdown" aria-label={`${person.name}'s breakdown`}>
+    <div id={id} className="breakdown">
+      <dl className="breakdown__list" aria-label={`${person.name}'s breakdown`}>
       {items.length === 0 && <Row label="No items" cents={0} />}
       {items.map((it) => (
         <Row
@@ -308,7 +400,46 @@ function Breakdown({ id, share, items, person }: { id: string; share: PersonShar
       {share.serviceCharge > 0 && <Row label="Service charge" cents={share.serviceCharge} extra />}
       {share.tip > 0 && <Row label="Tip" cents={share.tip} extra />}
       <Row label="Total" cents={share.total} className="breakdown__row--total" />
-    </dl>
+      </dl>
+      {children}
+    </div>
+  );
+}
+
+/** A torn-off slip for one person (desktop step 3). */
+function PersonSlip(props: { person: DraftPerson; share: PersonShare; items: ItemShare[]; tilt: number }) {
+  const { person, share, items, tilt } = props;
+  return (
+    <Paper label={`${person.name}'s slip`} tilt={tilt} className="stub">
+      <p className="stub__head">
+        <Avatar person={person} />
+        <span className="stub__name">{person.name}</span>
+      </p>
+      <Rule />
+      <div className="rgroup">
+        {items.length === 0 && <ReceiptLine label="No items" amount="0.00" />}
+        {items.map((it) => (
+          <ReceiptLine key={it.itemId} label={it.ways > 1 ? `${it.name} 1/${it.ways}` : it.name} amount={plain(it.cents)} />
+        ))}
+      </div>
+      <div className="rgroup rgroup--muted">
+        {share.discount > 0 && <ReceiptLine label="Discount" amount={plain(-share.discount)} />}
+        {share.tax > 0 && <ReceiptLine label="Tax" amount={plain(share.tax)} />}
+        {share.serviceCharge > 0 && <ReceiptLine label="Service" amount={plain(share.serviceCharge)} />}
+        {share.tip > 0 && <ReceiptLine label="Tip" amount={plain(share.tip)} />}
+      </div>
+      <Rule double />
+      <ReceiptLine className="rline--total" label="Owes" amount={formatCents(share.total)} />
+    </Paper>
+  );
+}
+
+function SumRow({ label, cents, total }: { label: string; cents: number; total?: boolean }) {
+  return (
+    <div className={`bill-sum__row ${total ? 'is-total' : ''}`}>
+      <dt>{label}</dt>
+      <dd>{formatCents(cents)}</dd>
+    </div>
   );
 }
 

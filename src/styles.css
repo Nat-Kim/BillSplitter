@@ -1,29 +1,41 @@
-/* ---------- Tokens (DESIGN.md) ---------- */
+/* =====================================================================
+   SplitIt — receipt-flavored (DESIGN.md)
+   Three surfaces: the TABLE (page, follows the theme), PAPER (always
+   light) and the REGISTER (bottom bar, always dark).
+   Mobile-first: < 960px each screen is one paper sheet; ≥ 960px it is a
+   white panel with a live receipt beside it.
+   ===================================================================== */
+
+/* ---------- Tokens ---------- */
 :root {
-  --bg: #fafaf7;
-  --surface: #ffffff;
+  --bg: #e6e1d3; /* the table: linen */
+  --surface: #ffffff; /* desktop panel */
   --field: #f3f4ef;
   --text: #1b1f1b;
-  --text-muted: #5d655d;
+  --text-muted: #4f5549;
   --primary: #1f7a4d;
   --primary-press: #19643f;
   --on-primary: #ffffff;
   --warning: #b45309;
   --danger: #b42318;
-  --border: #e3e5df;
-  --shadow: 0 1px 2px rgb(27 31 27 / 0.04), 0 4px 16px rgb(27 31 27 / 0.05);
+  --border: #d9d5c8;
+  --rule: #a9ada3;
+  --paper: #f7f4ec;
+  --paper-shadow: drop-shadow(0 2px 2px rgb(40 35 20 / 0.1)) drop-shadow(0 14px 22px rgb(40 35 20 / 0.16));
+  --panel-shadow: 0 1px 2px rgb(40 35 20 / 0.06), 0 8px 24px rgb(40 35 20 / 0.07);
   --toast-accent: #7ee0ae; /* on the dark toast */
-  /* Person colors (avatars, chips). White text on these stays >= 4.5:1. */
+  /* Person colors (stamps, avatars, chips). White text on these stays >= 4.5:1. */
   --pc0: #1f7a4d; --pc1: #2563eb; --pc2: #b45309; --pc3: #9333ea;
   --pc4: #db2777; --pc5: #0e7490; --pc6: #b91c1c; --pc7: #4d7c0f;
   --on-pc: #ffffff;
 
   --font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --radius-card: 12px;
+  --mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --radius-card: 16px;
   --radius-field: 10px;
   --tap: 48px;
   --bar-h: 76px;
-  color-scheme: light;
+  --tooth: 14px; /* torn-edge tooth width; depth is half */  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -39,7 +51,10 @@
     --warning: #f5a524;
     --danger: #f97066;
     --border: #2e322e;
-    --shadow: none;
+    --rule: #4a5049;
+    --paper: #ecede7; /* a touch dimmer than white, to soften the glare at a dark table */
+    --paper-shadow: drop-shadow(0 10px 24px rgb(0 0 0 / 0.55));
+    --panel-shadow: none;
     --toast-accent: #1f7a4d; /* on the light toast */
     --pc0: #4cc58a; --pc1: #60a5fa; --pc2: #f5a524; --pc3: #c084fc;
     --pc4: #f472b6; --pc5: #22d3ee; --pc6: #f87171; --pc7: #a3e635;
@@ -60,8 +75,69 @@
   --warning: #f5a524;
   --danger: #f97066;
   --border: #2e322e;
-  --shadow: none;
+  --rule: #4a5049;
+  --paper: #ecede7;
+  --paper-shadow: drop-shadow(0 10px 24px rgb(0 0 0 / 0.55));
+  --panel-shadow: none;
   --toast-accent: #1f7a4d;
+  --pc0: #4cc58a; --pc1: #60a5fa; --pc2: #f5a524; --pc3: #c084fc;
+  --pc4: #f472b6; --pc5: #22d3ee; --pc6: #f87171; --pc7: #a3e635;
+  --on-pc: #121412;
+  color-scheme: dark;
+}
+
+/* PAPER: the light palette, whatever the theme. Applied to receipts, and to
+   the phone sheet (see the < 960px block below). */
+.paper {
+  --surface: var(--paper);
+  --field: #ebe7da;
+  --text: #1b1f1b;
+  --text-muted: #5d6359;
+  --primary: #1f7a4d;
+  --primary-press: #19643f;
+  --on-primary: #ffffff;
+  --warning: #b45309;
+  --danger: #b42318;
+  --border: #d6d2c5;
+  --rule: #a9ada3;
+  --pc0: #1f7a4d; --pc1: #2563eb; --pc2: #b45309; --pc3: #9333ea;
+  --pc4: #db2777; --pc5: #0e7490; --pc6: #b91c1c; --pc7: #4d7c0f;
+  --on-pc: #ffffff;
+  color-scheme: light;
+}
+
+@media (max-width: 959.98px) {
+  .sheet {
+    --surface: var(--paper);
+    --field: #ebe7da;
+    --text: #1b1f1b;
+    --text-muted: #5d6359;
+    --primary: #1f7a4d;
+    --primary-press: #19643f;
+    --on-primary: #ffffff;
+    --warning: #b45309;
+    --danger: #b42318;
+    --border: #d6d2c5;
+    --rule: #a9ada3;
+    --pc0: #1f7a4d; --pc1: #2563eb; --pc2: #b45309; --pc3: #9333ea;
+    --pc4: #db2777; --pc5: #0e7490; --pc6: #b91c1c; --pc7: #4d7c0f;
+    --on-pc: #ffffff;
+    color-scheme: light;
+  }
+}
+
+/* REGISTER: always dark. */
+.action-bar {
+  --surface: #161916;
+  --field: #262a26;
+  --text: #f2efe6;
+  --text-muted: #b7bdb4;
+  --primary: #4cc58a;
+  --primary-press: #3fb07a;
+  --on-primary: #0b1f14;
+  --warning: #f5a524;
+  --danger: #f97066;
+  --border: #3a3f39;
   --pc0: #4cc58a; --pc1: #60a5fa; --pc2: #f5a524; --pc3: #c084fc;
   --pc4: #f472b6; --pc5: #22d3ee; --pc6: #f87171; --pc7: #a3e635;
   --on-pc: #121412;
@@ -112,61 +188,60 @@ p {
   outline-offset: 2px;
 }
 
-.app {
-  max-width: 480px;
-  margin: 0 auto;
-  padding: 0 16px;
-  padding-left: max(16px, env(safe-area-inset-left));
-  padding-right: max(16px, env(safe-area-inset-right));
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-/* ---------- Top bar & steps ---------- */
+.app {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 0 12px;
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+}
+
+/* ---------- Top bar & steps (on the table) ---------- */
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   height: 56px;
   margin-top: env(safe-area-inset-top);
+  padding-left: 4px;
 }
 
 .wordmark {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 20px;
+  font-family: var(--mono);
+  font-size: 17px;
   font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.wordmark__icon {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: var(--primary);
-  color: var(--on-primary);
-}
-
-.wordmark__accent {
-  color: var(--primary);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
 }
 
 .steps ol {
   display: flex;
-  gap: 6px;
-  margin: 4px 0 20px;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 14px;
   padding: 0;
   list-style: none;
 }
 
 .steps__item {
-  flex: 1;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding-top: 10px;
-  border-top: 3px solid var(--border);
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 12px 4px 6px;
+  border-radius: 999px;
   font-size: 14px;
   color: var(--text-muted);
 }
@@ -177,34 +252,53 @@ p {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: var(--field);
-  font-size: 12px;
+  border: 1.5px solid currentColor;
+  font-family: var(--mono);
+  font-size: 11px;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 
-.steps__item.is-current,
-.steps__item.is-done {
-  border-top-color: var(--primary);
-  color: var(--text);
+.steps__item.is-done .steps__num {
+  border-color: transparent;
+  color: var(--primary);
 }
 
 .steps__item.is-current {
+  background: var(--text);
+  color: var(--bg);
   font-weight: 600;
 }
 
-.steps__item.is-current .steps__num,
-.steps__item.is-done .steps__num {
-  background: var(--primary);
-  color: var(--on-primary);
+.steps__item.is-current .steps__num {
+  border-color: transparent;
+  background: var(--bg);
+  color: var(--text);
 }
 
-/* ---------- Screen ---------- */
+/* ---------- Layout ---------- */
+/* Phone: the sheet is paper, torn along the top, running down behind the register. */
+.layout {
+  filter: var(--paper-shadow);
+}
+
 .screen {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding-bottom: calc(var(--footer-h, var(--bar-h)) + 32px);
+  gap: 14px;
+}
+
+.sheet {
+  min-height: calc(100vh - 120px);
+  min-height: calc(100dvh - 120px);
+  padding: 24px 16px calc(var(--footer-h, var(--bar-h)) + 32px);
+  background: var(--surface);
+  color: var(--text);
+  -webkit-mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51% repeat-x,
+    linear-gradient(#000 0 0) bottom / 100% 50% no-repeat;
+  mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51% repeat-x,
+    linear-gradient(#000 0 0) bottom / 100% 50% no-repeat;
 }
 
 .screen__title {
@@ -219,47 +313,55 @@ p {
   color: var(--text-muted);
 }
 
-/* ---------- Cards ---------- */
+/* ---------- Sections ("cards") ---------- */
+/* On paper they're just sections between dashed rules. */
 .card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow);
-  padding: 4px 12px;
+  padding: 0;
 }
 
+.sheet > .card {
+  border-top: 1.5px dashed var(--rule);
+  padding-top: 4px;
+}
 
 .card__head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  gap: 12px;
   padding: 12px 0 4px;
 }
 
 .card__title {
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
 
 .card__meta {
-  font-size: 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Fields ---------- */
+/* ---------- Fields: written on paper ---------- */
 .field,
 .money input {
   width: 100%;
   min-width: 0;
   height: var(--tap);
-  padding: 0 12px;
-  border: 1.5px solid transparent;
-  border-radius: var(--radius-field);
-  background: var(--field);
+  padding: 0 8px;
+  border: 0;
+  border-bottom: 1.5px dotted var(--rule);
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  font-family: var(--mono);
   font-size: 16px; /* ≥16px stops iOS zooming on focus */
   transition: border-color 120ms, background-color 120ms;
 }
@@ -273,8 +375,8 @@ p {
 .field:focus,
 .money input:focus {
   outline: none;
-  border-color: var(--primary);
-  background: var(--surface);
+  border-bottom: 2px solid var(--primary);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
 }
 
 .money {
@@ -284,7 +386,7 @@ p {
 
 .money__prefix {
   position: absolute;
-  left: 10px;
+  left: 6px;
   top: 50%;
   transform: translateY(-50%);
   color: var(--text-muted);
@@ -293,15 +395,14 @@ p {
 
 .money input {
   padding-left: 22px;
-  padding-right: 10px;
-  letter-spacing: -0.01em;
+  padding-right: 8px;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
 .money__suffix {
   position: absolute;
-  right: 12px;
+  right: 10px;
   top: 50%;
   transform: translateY(-50%);
   color: var(--text-muted);
@@ -309,8 +410,8 @@ p {
 }
 
 .money--percent input {
-  padding-left: 12px;
-  padding-right: 30px;
+  padding-left: 8px;
+  padding-right: 28px;
 }
 
 .text-btn--small {
@@ -318,8 +419,9 @@ p {
   font-size: 14px;
 }
 
-.money.is-invalid input {
-  border-color: var(--danger);
+.money.is-invalid input,
+.field[aria-invalid='true'] {
+  border-bottom-color: var(--danger);
 }
 
 .field-error {
@@ -331,19 +433,11 @@ p {
   color: var(--danger);
 }
 
-/* ---------- Item list (receipt-style dashed rules) ---------- */
+/* ---------- Item list ---------- */
 .item-list {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.item-row {
-  border-bottom: 1px dashed var(--border);
-}
-
-.item-row:last-child {
-  border-bottom: 0;
 }
 
 .item-row__fields {
@@ -351,7 +445,7 @@ p {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 0;
+  padding: 4px 0;
 }
 
 .item-row__name {
@@ -359,7 +453,7 @@ p {
 }
 
 .item-row__price {
-  flex: 0 0 112px;
+  flex: 0 0 116px;
 }
 
 .item-row .icon-btn,
@@ -367,10 +461,15 @@ p {
   margin-right: -10px;
 }
 
+.item-row.is-add .item-row__fields {
+  padding-top: 8px;
+}
+
 .item-row.is-add .item-row__name {
   padding-left: 36px;
+  border: 1.5px dashed var(--rule);
+  border-radius: 8px;
   background: transparent;
-  border: 1.5px dashed var(--border);
 }
 
 .item-row.is-add .item-row__name:focus {
@@ -381,7 +480,7 @@ p {
 .item-row__plus {
   position: absolute;
   left: 12px;
-  top: 50%;
+  top: calc(50% + 2px);
   transform: translateY(-50%);
   display: grid;
   color: var(--primary);
@@ -408,7 +507,7 @@ p {
 }
 
 .icon-btn:active {
-  background: var(--field);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
 }
 
 .icon-btn--danger:active {
@@ -417,7 +516,7 @@ p {
 
 @media (hover: hover) {
   .icon-btn:hover {
-    background: var(--field);
+    background: color-mix(in srgb, var(--text) 8%, transparent);
   }
   .icon-btn--danger:hover {
     color: var(--danger);
@@ -434,7 +533,7 @@ p {
   border: 0;
   border-radius: 999px;
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 700;
   transition: background-color 120ms, transform 120ms, opacity 120ms;
 }
 
@@ -453,13 +552,24 @@ p {
 
 .btn--secondary {
   align-self: flex-start;
-  background: var(--field);
+  background: transparent;
   color: var(--text);
+  box-shadow: inset 0 0 0 1.5px var(--text);
 }
 
 .btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.btn--compact {
+  height: var(--tap);
+  padding: 0 16px;
+  font-size: 16px;
+}
+
+.btn.is-blocked {
+  opacity: 0.45;
 }
 
 .text-btn {
@@ -480,26 +590,27 @@ p {
   font-weight: 500;
 }
 
+.text-btn--danger {
+  color: var(--danger);
+}
+
 .start-over {
   align-self: center;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
+.back-link {
+  align-self: flex-start;
+  margin: -12px 0 -8px -4px;
+}
+
 /* ---------- Charge rows ---------- */
-.charge-row {
-  border-bottom: 1px solid var(--border);
-}
-
-.charge-row:last-of-type {
-  border-bottom: 0;
-}
-
 .charge-row__main {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 0;
+  padding: 6px 0;
 }
 
 .charge-row__label {
@@ -510,7 +621,10 @@ p {
 }
 
 .charge-row__name {
-  font-weight: 600;
+  font-family: var(--mono);
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .charge-row__hint {
@@ -526,7 +640,7 @@ p {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  margin: 0 0 12px;
+  margin: 4px 0 12px;
   padding: 10px 12px;
   border-radius: var(--radius-field);
   font-size: 14px;
@@ -547,17 +661,16 @@ p {
   background: color-mix(in srgb, var(--warning) 12%, transparent);
 }
 
-/* ---------- Sticky action bar ---------- */
+/* ---------- The register (sticky action bar) ---------- */
 .action-bar {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 10;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 -1px 0 #0b0d0b, inset 0 6px 6px -4px rgb(0 0 0 / 0.6);
   padding-bottom: env(safe-area-inset-bottom);
 }
 
@@ -566,7 +679,7 @@ p {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  max-width: 480px;
+  max-width: 520px;
   min-height: var(--bar-h);
   margin: 0 auto;
   padding: 12px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
@@ -598,6 +711,13 @@ p {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.action-bar__blocker {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--warning);
 }
 
 .action-bar .btn {
@@ -649,43 +769,13 @@ p {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-/* Very narrow phones (320px): tighten the price column. */
-@media (max-width: 359px) {
-  .item-row__price {
-    flex-basis: 92px;
-  }
-  .charge-row__input {
-    flex-basis: 112px;
-  }
-  .action-bar .btn {
-    min-width: 112px;
-    padding: 0 18px;
-  }
-}
-
 /* =====================================================================
    Step 2 — Assign people
    ===================================================================== */
-.pc-0 { --pc: var(--pc0); } .pc-1 { --pc: var(--pc1); } .pc-2 { --pc: var(--pc2); } .pc-3 { --pc: var(--pc3); }
-.pc-4 { --pc: var(--pc4); } .pc-5 { --pc: var(--pc5); } .pc-6 { --pc: var(--pc6); } .pc-7 { --pc: var(--pc7); }
-
-.back-link {
-  align-self: flex-start;
-  margin: -8px 0 -8px -4px;
-}
-
-.text-btn--danger {
-  color: var(--danger);
-}
+.pc-0 { --pc: var(--pc0); --stamp-tilt: -8deg; } .pc-1 { --pc: var(--pc1); --stamp-tilt: 5deg; }
+.pc-2 { --pc: var(--pc2); --stamp-tilt: -3deg; } .pc-3 { --pc: var(--pc3); --stamp-tilt: 7deg; }
+.pc-4 { --pc: var(--pc4); --stamp-tilt: -6deg; } .pc-5 { --pc: var(--pc5); --stamp-tilt: 3deg; }
+.pc-6 { --pc: var(--pc6); --stamp-tilt: -10deg; } .pc-7 { --pc: var(--pc7); --stamp-tilt: 6deg; }
 
 .card__note {
   padding: 4px 0 12px;
@@ -698,17 +788,7 @@ p {
 
 .card.is-muted .line { opacity: 0.75; }
 
-.btn--compact {
-  height: var(--tap);
-  padding: 0 16px;
-  font-size: 16px;
-}
-
-.btn.is-blocked {
-  opacity: 0.45;
-}
-
-/* ---------- Avatars ---------- */
+/* ---------- Avatars (and, on paper, stamps) ---------- */
 .avatar {
   display: inline-grid;
   place-items: center;
@@ -738,6 +818,23 @@ p {
   box-shadow: 0 0 0 2px var(--surface);
 }
 
+/* Rubber stamps: outlined, inked in the person's color, a little crooked. */
+.paper .avatar {
+  background: var(--surface);
+  border: 2px solid currentColor;
+  font-family: var(--mono);
+  letter-spacing: 0;
+  transform: rotate(var(--stamp-tilt, -6deg));
+}
+
+.paper .avatar-stack .avatar {
+  box-shadow: none;
+}
+
+.paper .avatar-stack .avatar + .avatar {
+  margin-left: -9px;
+}
+
 /* ---------- People ---------- */
 .add-person {
   display: flex;
@@ -748,7 +845,6 @@ p {
 .add-person .field {
   flex: 1;
 }
-
 
 .person-chips {
   display: flex;
@@ -792,7 +888,8 @@ p {
 }
 
 .person-chip__amount {
-  font-size: 13px;
+  font-family: var(--mono);
+  font-size: 12px;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -802,10 +899,6 @@ p {
   padding: 12px;
   border-radius: var(--radius-field);
   background: var(--field);
-}
-
-.person-editor .field {
-  background: var(--surface);
 }
 
 .person-editor__label {
@@ -892,12 +985,11 @@ p {
   transform: translateX(20px);
 }
 
-/* ---------- Item lines ---------- */
+/* ---------- Item lines: receipt rows on paper ---------- */
 .lines {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin: 4px 0 12px;
+  margin: 0 0 8px;
   padding: 0;
   list-style: none;
 }
@@ -905,44 +997,39 @@ p {
 .line {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  width: 100%;
-  min-height: 64px;
-  padding: 10px 12px 10px 14px;
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-field);
-  background: var(--surface);
+  gap: 4px;
+  width: calc(100% + 16px);
+  min-height: 56px;
+  margin: 0 -8px;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
   text-align: left;
   scroll-margin-top: 16px;
   scroll-margin-bottom: calc(var(--footer-h, var(--bar-h)) + 16px);
-  transition: border-color 120ms, background-color 120ms;
+  transition: background-color 120ms;
 }
 
 button.line:active {
-  background: var(--field);
-}
-
-.line.needs-someone {
-  border-left: 5px solid var(--warning);
-  padding-left: 10px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
 }
 
 .line.is-selected {
-  border-color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 8%, var(--surface));
-  box-shadow: 0 0 0 1px var(--primary);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
 .line__top {
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  font-family: var(--mono);
+  font-size: 15px;
 }
 
 .line__name {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
-  font-weight: 600;
+  text-transform: uppercase;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -951,7 +1038,6 @@ button.line:active {
 .line__price {
   flex: none;
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
 }
 
 .line__who {
@@ -975,9 +1061,33 @@ button.line:active {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--warning);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--danger); /* thermal red */
+}
+
+.line.needs-someone .line__top {
+  color: var(--danger);
+}
+
+/* Stamps beside lines on the phone's paper sheet. */
+@media (max-width: 959.98px) {
+  .sheet .line .avatar,
+  .sheet .person-chip .avatar,
+  .sheet .payer__row .avatar {
+    background: var(--surface);
+    border: 2px solid currentColor;
+    font-family: var(--mono);
+    letter-spacing: 0;
+    transform: rotate(var(--stamp-tilt, -6deg));
+  }
+
+  .sheet .line .avatar-stack .avatar {
+    box-shadow: none;
+  }
 }
 
 /* ---------- Before-tip totals ---------- */
@@ -1008,24 +1118,17 @@ button.line:active {
 }
 
 .totals__amount {
+  font-family: var(--mono);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Action bar: blocked state ---------- */
-.action-bar__blocker {
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.25;
-  color: var(--warning);
-}
-
-/* ---------- Assign tray (docked above the action bar) ---------- */
+/* ---------- Assign tray (rises out of the register) ---------- */
 .tray {
-  max-width: 480px;
+  max-width: 520px;
   margin: 0 auto;
-  padding: 8px max(16px, env(safe-area-inset-right)) 4px max(16px, env(safe-area-inset-left));
-  border-bottom: 1px solid var(--border);
+  padding: 12px max(16px, env(safe-area-inset-right)) 4px max(16px, env(safe-area-inset-left));
+  border-bottom: 1px dashed var(--border);
   animation: tray-in 160ms ease-out;
 }
 
@@ -1049,7 +1152,7 @@ button.line:active {
 
 .tray__price {
   flex: none;
-  font-weight: 600;
+  color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1103,7 +1206,7 @@ button.line:active {
 
 .chip--everyone {
   --pc: var(--text);
-  --on-pc: var(--bg);
+  --on-pc: var(--surface);
   padding-left: 14px;
 }
 
@@ -1121,13 +1224,18 @@ button.line:active {
 
 .tray__share {
   min-width: 0;
-  font-size: 14px;
+  font-family: var(--mono);
+  font-size: 13px;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .tray__foot .btn {
   flex: none;
+}
+
+.tray .btn--secondary {
+  box-shadow: inset 0 0 0 1.5px var(--text-muted);
 }
 
 /* =====================================================================
@@ -1143,35 +1251,31 @@ button.line:active {
 .seg {
   display: grid;
   gap: 4px;
-  padding: 4px;
-  border-radius: 14px;
-  background: var(--field);
+  padding: 3px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
 }
 
-.seg--5 { grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 3px; }
+.seg--5 { grid-template-columns: repeat(4, 1fr) 1.35fr; gap: 2px; }
 .seg--2 { grid-template-columns: repeat(2, 1fr); }
 
 .seg__btn {
   min-height: var(--tap);
   padding: 0 2px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: transparent;
-  color: var(--text-muted);
-  font-weight: 600;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
-  transition: background-color 120ms, color 120ms, box-shadow 120ms;
-}
-
-.seg--5 .seg__btn {
-  font-size: 14.5px;
-  letter-spacing: -0.015em;
+  transition: background-color 120ms, color 120ms;
 }
 
 .seg__btn.is-on {
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12), inset 0 0 0 1.5px var(--primary);
+  background: var(--text);
+  color: var(--surface);
+  font-weight: 700;
 }
 
 .tip-custom {
@@ -1237,67 +1341,14 @@ button.line:active {
   text-underline-offset: 3px;
 }
 
-/* =====================================================================
-   The receipt — SplitIt's signature. A printed slip with torn edges and
-   dot leaders. It stays paper-light in dark mode, like a real slip on a
-   dark table; all colors inside are pinned to the light palette.
-   ===================================================================== */
-.slip-wrap {
-  filter: drop-shadow(0 1px 1.5px rgb(27 31 27 / 0.14)) drop-shadow(0 8px 18px rgb(27 31 27 / 0.1));
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .slip-wrap {
-    filter: drop-shadow(0 10px 24px rgb(0 0 0 / 0.55));
-  }
-  :root:not([data-theme='light']) .slip {
-    --surface: #ecede7; /* a touch dimmer than white, to soften the glare at a dark table */
-  }
-}
-
-:root[data-theme='dark'] .slip-wrap {
-  filter: drop-shadow(0 10px 24px rgb(0 0 0 / 0.55));
-}
-
-:root[data-theme='dark'] .slip {
-  --surface: #ecede7;
-}
-
-.slip {
-  /* Light palette, whatever the theme. */
-  --surface: #fdfdfb;
-  --field: #f1f2ec;
-  --text: #1b1f1b;
-  --text-muted: #5d655d;
-  --border: #dcdfd7;
-  --rule: #b9bdb3;
-  --primary: #1f7a4d;
-  --warning: #b45309;
-  --tooth: 14px; /* torn-edge tooth width; depth is half */
-  color-scheme: light;
-
-  padding: 26px 18px 30px;
-  background: var(--surface);
-  color: var(--text);
-  -webkit-mask:
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x,
-    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51% repeat-x;
-  mask:
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x,
-    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51% repeat-x;
-}
-
-.slip :focus-visible {
-  outline-color: var(--primary);
-}
-
+/* ---------- The slip on paper (phones) ---------- */
 .slip__head {
-  padding-bottom: 12px;
-  border-bottom: 1px dashed var(--rule);
+  padding: 12px 0 8px;
   text-align: center;
 }
 
 .slip__title {
+  font-family: var(--mono);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -1306,7 +1357,9 @@ button.line:active {
 
 .slip__meta {
   margin-top: 4px;
-  font-size: 13px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -1324,7 +1377,7 @@ button.line:active {
 }
 
 .payers {
-  margin: 4px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -1332,8 +1385,9 @@ button.line:active {
 .payer__row {
   display: flex;
   align-items: baseline;
+  gap: 10px;
   width: 100%;
-  min-height: 60px;
+  min-height: 56px;
   padding: 12px 0 8px;
   border: 0;
   background: none;
@@ -1341,12 +1395,22 @@ button.line:active {
   text-align: left;
 }
 
+.payer__row .avatar {
+  align-self: center;
+}
+
+.payer__row .leader {
+  margin: 0;
+}
+
 .payer__name {
   flex: 0 1 auto;
   min-width: 0;
-  max-width: 48%;
-  font-size: 17px;
-  font-weight: 600;
+  max-width: 45%;
+  font-family: var(--mono);
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1354,9 +1418,9 @@ button.line:active {
 
 .payer__total {
   flex: none;
-  font-size: 28px;
+  font-family: var(--mono);
+  font-size: 24px;
   font-weight: 700;
-  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1364,7 +1428,7 @@ button.line:active {
   display: grid;
   flex: none;
   align-self: center;
-  margin-left: 6px;
+  margin-left: -4px;
   color: var(--text-muted);
   transition: transform 150ms;
 }
@@ -1375,15 +1439,20 @@ button.line:active {
 
 /* Expanded lines "print" underneath, indented like sub-items on a receipt. */
 .breakdown {
-  margin: 0 0 10px;
-  padding: 2px 0 6px 14px;
+  margin: 0 0 10px 12px;
+  padding: 2px 0 2px 14px;
   border-left: 2px solid var(--border);
-  font-size: 15px;
+  font-family: var(--mono);
+  font-size: 14px;
   animation: print-in 180ms ease-out;
 }
 
 @keyframes print-in {
   from { opacity: 0; transform: translateY(-4px); }
+}
+
+.breakdown__list {
+  margin: 0;
 }
 
 .breakdown__row {
@@ -1410,7 +1479,7 @@ button.line:active {
 
 .breakdown__ways {
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .breakdown__row--extra {
@@ -1421,29 +1490,39 @@ button.line:active {
   font-weight: 700;
 }
 
+.copy-slip {
+  margin: 4px 0 0 -4px;
+  font-family: var(--font);
+  font-size: 14px;
+}
+
 /* TOTAL under a double rule, then the proof that it adds up. */
 .slip__total {
   margin-top: 8px;
   padding-top: 12px;
-  border-top: 3px double var(--text);
+  border-top: 4px double var(--text);
 }
 
 .slip__total-row {
   display: flex;
   align-items: baseline;
+  font-family: var(--mono);
+}
+
+.slip__total-row .leader {
+  border-bottom-color: var(--text);
 }
 
 .slip__total-label {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .slip__total-amount {
   font-size: 24px;
   font-weight: 700;
-  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1484,6 +1563,7 @@ button.line:active {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  padding-top: 12px;
 }
 
 .after-slip .btn--secondary {
@@ -1510,30 +1590,661 @@ button.line:active {
   -webkit-user-select: text;
 }
 
+/* ---------- Bill summary (desktop panel) ---------- */
+.bill-sum {
+  margin: 4px 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bill-sum__row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  color: var(--text-muted);
+}
+
+.bill-sum__row dd {
+  margin: 0;
+}
+
+.bill-sum__row.is-total {
+  margin-top: 6px;
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 700;
+}
+
 /* =====================================================================
-   Step 1 items card: the same torn edge along the bottom, so the flow
-   starts and ends on paper. Follows the theme (it's an input surface).
+   Receipts: paper slips with torn edges (desktop live receipt, slips)
    ===================================================================== */
-.torn-wrap {
-  filter: drop-shadow(0 1px 1px rgb(27 31 27 / 0.07)) drop-shadow(0 4px 12px rgb(27 31 27 / 0.06));
+.paper-wrap {
+  filter: var(--paper-shadow);
+  transform: rotate(var(--tilt, 0deg));
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .torn-wrap { filter: none; }
-}
-
-:root[data-theme='dark'] .torn-wrap {
-  filter: none;
-}
-
-.card--torn {
-  border: 0;
-  box-shadow: none;
-  padding-bottom: 16px;
+.paper {
+  padding: 30px 26px 32px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.4;
   -webkit-mask:
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 51% repeat-x,
-    linear-gradient(#000 0 0) top / 100% 50% no-repeat;
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51% repeat-x;
   mask:
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 51% repeat-x,
-    linear-gradient(#000 0 0) top / 100% 50% no-repeat;
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51% repeat-x;
+}
+
+.rhead {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+  font-family: var(--mono);
+}
+
+.rhead__brand {
+  padding-left: 0.32em; /* balance the trailing letter-spacing */
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.rhead__meta {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.rule {
+  margin: 14px 0;
+  border: 0;
+  border-top: 1.5px dashed var(--rule);
+}
+
+.rule--double {
+  margin: 14px 0 10px;
+  border-top: 4px double var(--text);
+}
+
+.rgroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rgroup + .rgroup {
+  margin-top: 4px;
+}
+
+.rgroup--muted,
+.rgroup--faint {
+  color: var(--text-muted);
+}
+
+.rgroup--faint {
+  font-size: 13px;
+}
+
+.rline {
+  display: flex;
+  align-items: baseline;
+  min-height: 24px;
+}
+
+.rline .avatar,
+.rline__stamps,
+.stamp-missing {
+  align-self: center;
+  margin-right: 10px;
+}
+
+.rline__label {
+  min-width: 0;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rline__amount {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.rline .leader {
+  margin: 0 6px;
+}
+
+.rline.is-focus {
+  margin: 0 -8px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.rline.is-focus .leader {
+  border-color: var(--primary);
+}
+
+.rline--total {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.rline--total .rline__label {
+  font-size: 14px;
+  letter-spacing: 0.14em;
+}
+
+.rline--total .leader {
+  border-color: var(--text);
+}
+
+.stamp-missing {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 2px dashed currentColor;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.is-problem {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.is-problem .leader {
+  border-color: color-mix(in srgb, var(--danger) 50%, transparent);
+}
+
+.rline__problem {
+  margin: 0 0 4px;
+  padding-left: 34px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.rlabel {
+  margin: 0 0 6px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.rnote {
+  margin: 4px 0;
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.rfoot {
+  margin-top: 22px;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ---------- Step 3 desktop: one slip per person ---------- */
+.slips-col__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 20px;
+}
+
+.slips-col__title {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.slips-col__hint {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.slips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 28px 24px;
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slips__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.slips__item .paper-wrap {
+  width: 100%;
+}
+
+.stub .paper {
+  padding: 24px 18px 26px;
+  font-size: 13px;
+}
+
+/* Narrow slips: let long item names wrap instead of cutting off "1/3". */
+.stub .rline__label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.stub__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stub__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.slips__item .copy-slip {
+  margin: 0;
+  color: var(--text);
+}
+
+.proof {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 32px;
+  padding: 16px 20px;
+  border: 1.5px dashed var(--text-muted);
+  border-radius: 12px;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.proof strong {
+  font-size: 18px;
+}
+
+.proof__verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font);
+  font-weight: 600;
+}
+
+.proof.is-ok .proof__verdict { color: var(--primary); }
+.proof.is-warn .proof__verdict { color: var(--warning); }
+
+/* =====================================================================
+   Desktop (≥ 960px): white panel on the left, the receipt on the table
+   ===================================================================== */
+@media (max-width: 959.98px) {
+  .only-wide {
+    display: none !important;
+  }
+  .screen__title--wide {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 960px) {
+  .only-narrow,
+  .sheet > .rhead {
+    display: none !important;
+  }
+
+  .app {
+    max-width: 1264px;
+    padding: 0 32px;
+  }
+
+  .topbar {
+    height: 72px;
+  }
+
+  .steps ol {
+    margin-bottom: 20px;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 56px;
+    align-items: start;
+    padding-bottom: calc(var(--footer-h, var(--bar-h)) + 32px);
+    filter: none;
+  }
+
+  .layout--results {
+    grid-template-columns: 400px minmax(0, 1fr);
+    gap: 48px;
+  }
+
+  /* The sheet becomes a white panel. */
+  .sheet {
+    min-height: 0;
+    padding: 32px;
+    border-radius: var(--radius-card);
+    box-shadow: var(--panel-shadow);
+    gap: 20px;
+    -webkit-mask: none;
+    mask: none;
+  }
+
+  .sheet > .card {
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+  }
+
+  .card__title {
+    font-family: var(--font);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text);
+  }
+
+  .card__meta {
+    font-family: var(--font);
+    font-size: 14px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .card__meta--strong {
+    font-size: 20px;
+  }
+
+  /* Filled fields. */
+  .field,
+  .money input {
+    padding: 0 14px;
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-field);
+    background: var(--field);
+    font-family: var(--font);
+  }
+
+  .field:focus,
+  .money input:focus {
+    border: 1.5px solid var(--primary);
+    background: var(--surface);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+  }
+
+  .money.is-invalid input,
+  .field[aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+
+  .money__prefix { left: 12px; }
+  .money input { padding-left: 26px; }
+  .money--percent input { padding-left: 14px; padding-right: 32px; }
+
+  /* Items: Item | Price | delete, with column headings (as in the mockup). */
+  .item-cols,
+  .item-row__fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 150px var(--tap);
+    gap: 12px;
+  }
+
+  .item-cols {
+    padding: 0 2px 2px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .item-row__fields { padding: 5px 0; }
+  .item-row .icon-btn,
+  .item-row .icon-btn-spacer { margin-right: 0; }
+  .item-row.is-add .item-row__fields { padding-top: 5px; }
+
+  /* Tax & extras: side-by-side fields, label above, hint below. */
+  .charges {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 20px;
+    align-items: start;
+    padding-bottom: 8px;
+  }
+
+  .charges > .card__head,
+  .charges > .text-btn,
+  .charges > .check {
+    grid-column: 1 / -1;
+  }
+
+  .charges > .text-btn {
+    justify-self: start;
+  }
+
+  .charge-row__main {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .charge-row__label {
+    display: contents; /* lets the hint sit under the input */
+  }
+
+  .charge-row__name {
+    order: 0;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .charge-row__input {
+    order: 1;
+    flex: none;
+  }
+
+  .charge-row__hint {
+    order: 2;
+  }
+
+  .charge-row .text-btn--small {
+    margin: -10px 0 0 -4px;
+  }
+
+  /* Wide boxes: the value sits right after the "$", like the mockup. */
+  .charges .money input {
+    text-align: left;
+  }
+
+  /* Item lines become bordered rows; no leaders. */
+  .lines { gap: 8px; }
+
+  .line {
+    width: 100%;
+    margin: 0;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+
+  .line .leader { display: none; }
+
+  .line__top {
+    gap: 12px;
+    font-family: var(--font);
+    font-size: 16px;
+  }
+
+  .line__name {
+    flex: 1;
+    font-weight: 600;
+    text-transform: none;
+  }
+
+  .line__price { font-weight: 600; }
+
+  .line.needs-someone {
+    border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
+  }
+
+  .line.needs-someone .line__top { color: var(--text); }
+
+  .line__flag {
+    font-family: var(--font);
+    font-size: 14px;
+    letter-spacing: 0;
+    text-transform: none;
+    font-weight: 600;
+  }
+
+  .line.is-selected {
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 8%, var(--surface));
+    box-shadow: 0 0 0 1px var(--primary);
+  }
+
+  .seg {
+    border: 0;
+    border-radius: 999px;
+    background: var(--field);
+  }
+
+  .seg__btn {
+    border-radius: 999px;
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  /* No register on desktop: its actions sit at the end of the panel. */
+  .panel-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .panel-foot .btn {
+    flex: none;
+    min-width: 160px;
+  }
+
+  /* Step 3: the panel already shows the bill total; just the full-width copy button. */
+  .app--step3 .panel-foot .action-bar__sum {
+    display: none;
+  }
+
+  .app--step3 .panel-foot .btn {
+    flex: 1;
+  }
+
+  /* Step 2: the "who had it?" tray opens under the selected item. */
+  .lines .tray {
+    max-width: none;
+    margin: -2px 0 0;
+    padding: 6px 14px 10px;
+    border: 2px solid var(--primary);
+    border-top: 0;
+    border-radius: 0 0 12px 12px;
+    background: color-mix(in srgb, var(--primary) 4%, var(--surface));
+  }
+
+  .lines li:has(> .tray) > .line {
+    border-radius: 12px 12px 0 0;
+    border-bottom-color: transparent;
+    box-shadow: none;
+    border-width: 2px;
+  }
+
+  .lines .tray__title {
+    font-size: 15px;
+    color: var(--text-muted);
+  }
+
+  /* The live receipt stays in view while the panel scrolls. */
+  .receipt-col {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - var(--footer-h, var(--bar-h)) - 16px);
+    overflow-y: auto;
+    /* Room for the paper's shadow, which the scroll box would otherwise clip. */
+    margin: -24px -40px 0;
+    padding: 32px 40px 56px;
+    scrollbar-width: none;
+  }
+
+  .receipt-col::-webkit-scrollbar {
+    display: none;
+  }
+
+  .slips-col {
+    padding-top: 8px;
+  }
+}
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Very narrow phones (320px): tighten the price column. */
+@media (max-width: 359px) {
+  .item-row__price {
+    flex-basis: 96px;
+  }
+  .charge-row__input {
+    flex-basis: 112px;
+  }
+  .action-bar .btn {
+    min-width: 112px;
+    padding: 0 18px;
+  }
 }

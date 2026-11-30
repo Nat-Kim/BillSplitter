@@ -24,7 +24,7 @@ function useTheme() {
     saveTheme(pref);
     // Keep the mobile browser chrome in step with the page.
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
-      m.setAttribute('content', effective === 'dark' ? '#121412' : '#FAFAF7');
+      m.setAttribute('content', effective === 'dark' ? '#121412' : '#E6E1D3');
     });
   }, [pref, effective]);
 
@@ -41,14 +41,7 @@ export function TopBar() {
   const toDark = effective === 'light';
   return (
     <header className="topbar">
-      <span className="wordmark">
-        <span className="wordmark__icon">
-          <Icon name="receipt" size={18} />
-        </span>
-        <span>
-          Split<span className="wordmark__accent">It</span>
-        </span>
-      </span>
+      <span className="wordmark">SplitIt</span>
       <button
         type="button"
         className="icon-btn"

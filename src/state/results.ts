@@ -93,4 +93,21 @@ export function summaryText(draft: BillDraft, r: Results): string {
   return lines.join('\n');
 }
 
-const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** Plain-text slip for one person (index into result.shares), to send to just them. */
+export function personSlipText(draft: BillDraft, r: Results, index: number): string {
+  const share = r.result.shares[index];
+  if (!share) return '';
+  const name = draft.people.find((p) => p.id === share.personId)?.name ?? '';
+  const lines = [`${name} owes ${formatCents(share.total)}`, ''];
+  for (const it of r.items[index] ?? []) {
+    lines.push(`• ${it.name}${it.ways > 1 ? ` (split ${it.ways} ways)` : ''}: ${formatCents(it.cents)}`);
+  }
+  if (share.discount) lines.push(`• Discount: −${formatCents(share.discount)}`);
+  if (share.tax) lines.push(`• Tax: ${formatCents(share.tax)}`);
+  if (share.serviceCharge) lines.push(`• Service charge: ${formatCents(share.serviceCharge)}`);
+  if (share.tip) lines.push(`• Tip: ${formatCents(share.tip)}`);
+  lines.push('', `Bill total ${formatCents(r.result.total)} · Split with SplitIt`);
+  return lines.join('\n');
+}
+
+const capitalize =(s: string) => s.charAt(0).toUpperCase() + s.slice(1);

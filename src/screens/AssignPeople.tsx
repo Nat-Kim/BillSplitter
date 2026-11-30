@@ -1,14 +1,24 @@
-import { useEffect, useRef, useState, type Dispatch, type FormEvent } from 'react';
-import { ActionBar } from '../components/ActionBar';
+import { useEffect, useId, useRef, useState, type Dispatch, type FormEvent } from 'react';
+import { ActionBar, PanelFooter } from '../components/ActionBar';
 import { Avatar, AvatarStack } from '../components/Avatar';
 import { Icon } from '../components/Icon';
+import { AssignReceipt } from '../components/LiveReceipt';
 import { Toast } from '../components/Toast';
+import { useIsWide } from '../components/useIsWide';
 import { formatCents } from '../lib/money';
 import { shareText, validatePersonName, type AssignSummary, type BillLine } from '../state/assign';
-import { MAX_NAME_LENGTH, MAX_PEOPLE, type BillDraft, type DraftAction, type DraftPerson } from '../state/billDraft';
+import {
+  MAX_NAME_LENGTH,
+  MAX_PEOPLE,
+  type BillDraft,
+  type DraftAction,
+  type DraftPerson,
+  type DraftSummary,
+} from '../state/billDraft';
 
 interface Props {
   draft: BillDraft;
+  summary: DraftSummary;
   assign: AssignSummary;
   dispatch: Dispatch<DraftAction>;
   onBack: () => void;
@@ -23,7 +33,7 @@ interface RemovedPerson {
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function AssignPeople({ draft, assign, dispatch, onBack, onNext }: Props) {
+export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext }: Props) {
   const { people, splitEvenly } = draft;
   const byId = new Map(people.map((p) => [p.id, p]));
 
@@ -34,6 +44,7 @@ export function AssignPeople({ draft, assign, dispatch, onBack, onNext }: Props)
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [removed, setRemoved] = useState<RemovedPerson | null>(null);
   const autoSelected = useRef(false);
+  const wide = useIsWide();
 
   const selected = !splitEvenly ? assign.lines.find((l) => l.id === selectedId) ?? null : null;
   const canAssign = people.length > 0 && !splitEvenly;
@@ -115,199 +126,246 @@ export function AssignPeople({ draft, assign, dispatch, onBack, onNext }: Props)
   const isLast = selected ? assign.lines[assign.lines.length - 1]?.id === selected.id : false;
   const assignedCount = assign.lines.length - assign.unassignedCount;
 
+  const tray =
+    selected && (
+      <AssignTray
+        line={selected}
+        people={people}
+        onToggle={(personId) => dispatch({ type: 'toggleAssignee', itemId: selected.id, personId })}
+        onEveryone={(on) => dispatch({ type: 'setEveryone', itemId: selected.id, on })}
+        onNext={goToNextItem}
+        onClose={() => setSelectedId(null)}
+        isLast={isLast}
+      />
+    );
+
+  const footer = (
+    <>
+      <div className="action-bar__sum" aria-live="polite">
+        {assign.beforeTip ? (
+          <>
+            <span className="action-bar__label">Before tip</span>
+            <span className="action-bar__amount">{formatCents(assign.beforeTip.total)}</span>
+          </>
+        ) : (
+          <>
+            <span className="action-bar__label">Not ready yet</span>
+            <span className="action-bar__blocker">{assign.blocker}</span>
+          </>
+        )}
+      </div>
+      <button
+        type="button"
+        className={`btn btn--primary ${assign.canContinue ? '' : 'is-blocked'}`}
+        aria-disabled={!assign.canContinue}
+        onClick={tryNext}
+      >
+        Next <Icon name="arrowRight" />
+      </button>
+    </>
+  );
+
   return (
     <>
-      <main className="screen">
-        <button type="button" className="text-btn text-btn--muted back-link" onClick={onBack}>
-          <Icon name="arrowLeft" size={18} /> Edit bill
-        </button>
-        <h1 className="screen__title">Who's splitting?</h1>
-        <p className="screen__lede">Add everyone at the table, then tap an item and pick who had it.</p>
-
-        {/* ---- People ---- */}
-        <section className="card" aria-labelledby="people-heading">
-          <div className="card__head">
-            <h2 id="people-heading" className="card__title">
-              People
-            </h2>
-            {people.length > 0 && <span className="card__meta">{people.length}</span>}
-          </div>
-
-          <form className="add-person" onSubmit={addPerson} noValidate>
-            <input
-              ref={nameInput}
-              className="field"
-              type="text"
-              value={newName}
-              placeholder={people.length === 0 ? 'Your name' : 'Add a name'}
-              aria-label="Person's name"
-              aria-invalid={!!nameError || undefined}
-              aria-describedby={nameError ? 'name-error' : undefined}
-              autoComplete="off"
-              autoCapitalize="words"
-              enterKeyHint="done"
-              maxLength={MAX_NAME_LENGTH}
-              disabled={people.length >= MAX_PEOPLE}
-              onBlur={(e) => {
-                // Not when focus is just moving to the Add button.
-                if (!e.currentTarget.form?.contains(e.relatedTarget as Node | null)) maybeAutoSelect();
-              }}
-              onChange={(e) => {
-                setNewName(e.target.value);
-                if (nameError) setNameError(null);
-              }}
-            />
-            <button type="submit" className="btn btn--primary btn--compact" disabled={people.length >= MAX_PEOPLE}>
-              <Icon name="plus" size={18} /> Add
-            </button>
-          </form>
-          {nameError && (
-            <p id="name-error" className="field-error" role="alert">
-              <Icon name="alert" size={14} /> {nameError}
-            </p>
-          )}
-
-          {people.length > 0 && (
-            <ul className="person-chips" aria-label="People at the table">
-              {people.map((p) => (
-                <li key={p.id}>
-                  <button
-                    type="button"
-                    className={`person-chip ${editing?.id === p.id ? 'is-editing' : ''}`}
-                    aria-label={`${p.name}, ${formatCents(assign.subtotals[p.id] ?? 0)}. Edit`}
-                    aria-expanded={editing?.id === p.id}
-                    onClick={() => setEditing(editing?.id === p.id ? null : { id: p.id, name: p.name, error: null })}
-                  >
-                    <Avatar person={p} />
-                    <span className="person-chip__text">
-                      <span className="person-chip__name">{p.name}</span>
-                      {(assign.subtotals[p.id] ?? 0) > 0 && (
-                        <span className="person-chip__amount">{formatCents(assign.subtotals[p.id]!)}</span>
-                      )}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {editing && (
-            <form className="person-editor" onSubmit={saveEdit} noValidate>
-              <label htmlFor="edit-name" className="person-editor__label">
-                Edit name
-              </label>
-              <div className="person-editor__row">
-                <input
-                  id="edit-name"
-                  className="field"
-                  type="text"
-                  value={editing.name}
-                  maxLength={MAX_NAME_LENGTH}
-                  autoComplete="off"
-                  autoFocus
-                  enterKeyHint="done"
-                  aria-invalid={!!editing.error || undefined}
-                  onChange={(e) => setEditing({ ...editing, name: e.target.value, error: null })}
-                />
-                <button type="submit" className="btn btn--primary btn--compact">
-                  Save
-                </button>
-              </div>
-              {editing.error && (
-                <p className="field-error" role="alert">
-                  <Icon name="alert" size={14} /> {editing.error}
-                </p>
-              )}
-              <div className="person-editor__actions">
-                <button type="button" className="text-btn text-btn--danger" onClick={() => removePerson(editing.id)}>
-                  <Icon name="trash" size={18} /> Remove {byId.get(editing.id)?.name}
-                </button>
-                <button type="button" className="text-btn text-btn--muted" onClick={() => setEditing(null)}>
-                  Cancel
-                </button>
-              </div>
-            </form>
-          )}
-        </section>
-
-        {/* ---- Split evenly ---- */}
-        <section className="card">
-          <button
-            type="button"
-            role="switch"
-            aria-checked={splitEvenly}
-            className="switch-row"
-            onClick={() => {
-              dispatch({ type: 'setSplitEvenly', on: !splitEvenly });
-              setSelectedId(null);
-            }}
-          >
-            <span className="switch-row__text">
-              <span className="switch-row__title">Just split evenly</span>
-              <span className="switch-row__hint">Everyone pays the same share of the whole bill</span>
-            </span>
-            <span className="switch" aria-hidden="true">
-              <span className="switch__thumb" />
-            </span>
+      <div className="layout">
+        <main className="screen sheet">
+          <button type="button" className="text-btn text-btn--muted back-link" onClick={onBack}>
+            <Icon name="arrowLeft" size={18} /> Edit bill
           </button>
-        </section>
+          <h1 className="screen__title">Who's splitting?</h1>
+          <p className="screen__lede">Add everyone at the table, then tap an item and pick who had it.</p>
 
-        {/* ---- Items ---- */}
-        <section className={`card ${splitEvenly ? 'is-muted' : ''}`} aria-labelledby="assign-heading">
-          <div className="card__head">
-            <h2 id="assign-heading" className="card__title">
-              Who had what
-            </h2>
-            {!splitEvenly && assign.lines.length > 0 && (
-              <span className={`card__meta ${assign.unassignedCount ? 'is-warn' : 'is-ok'}`}>
-                {assignedCount} of {assign.lines.length} assigned
-              </span>
-            )}
-          </div>
-          {assign.lines.length === 0 ? (
-            <p className="card__note">No items yet. Go back and add some.</p>
-          ) : (
-            <ul className="lines">
-              {assign.lines.map((line) => (
-                <li key={line.id}>
-                  <LineRow
-                    line={line}
-                    people={line.assignedTo.map((id) => byId.get(id)!).filter(Boolean)}
-                    everyone={people.length > 1 && line.assignedTo.length === people.length}
-                    selected={selected?.id === line.id}
-                    interactive={canAssign}
-                    onSelect={() => setSelectedId(selected?.id === line.id ? null : line.id)}
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        {/* ---- Running totals (from the calculation module) ---- */}
-        {assign.beforeTip && (
-          <section className="card" aria-labelledby="totals-heading">
+          {/* ---- People ---- */}
+          <section className="card" aria-labelledby="people-heading">
             <div className="card__head">
-              <h2 id="totals-heading" className="card__title">
-                Before tip
+              <h2 id="people-heading" className="card__title">
+                People
               </h2>
+              {people.length > 0 && <span className="card__meta">{people.length}</span>}
             </div>
-            <ul className="totals">
-              {assign.beforeTip.shares.map((share) => {
-                const p = byId.get(share.personId)!;
-                return (
-                  <li key={p.id} className="totals__row">
-                    <Avatar person={p} />
-                    <span className="totals__name">{p.name}</span>
-                    <span className="totals__amount">{formatCents(share.total)}</span>
+
+            <form className="add-person" onSubmit={addPerson} noValidate>
+              <input
+                ref={nameInput}
+                className="field"
+                type="text"
+                value={newName}
+                placeholder={people.length === 0 ? 'Your name' : 'Add a name'}
+                aria-label="Person's name"
+                aria-invalid={!!nameError || undefined}
+                aria-describedby={nameError ? 'name-error' : undefined}
+                autoComplete="off"
+                autoCapitalize="words"
+                enterKeyHint="done"
+                maxLength={MAX_NAME_LENGTH}
+                disabled={people.length >= MAX_PEOPLE}
+                onBlur={(e) => {
+                  // Not when focus is just moving to the Add button.
+                  if (!e.currentTarget.form?.contains(e.relatedTarget as Node | null)) maybeAutoSelect();
+                }}
+                onChange={(e) => {
+                  setNewName(e.target.value);
+                  if (nameError) setNameError(null);
+                }}
+              />
+              <button type="submit" className="btn btn--primary btn--compact" disabled={people.length >= MAX_PEOPLE}>
+                <Icon name="plus" size={18} /> Add
+              </button>
+            </form>
+            {nameError && (
+              <p id="name-error" className="field-error" role="alert">
+                <Icon name="alert" size={14} /> {nameError}
+              </p>
+            )}
+
+            {people.length > 0 && (
+              <ul className="person-chips" aria-label="People at the table">
+                {people.map((p) => (
+                  <li key={p.id}>
+                    <button
+                      type="button"
+                      className={`person-chip ${editing?.id === p.id ? 'is-editing' : ''}`}
+                      aria-label={`${p.name}, ${formatCents(assign.subtotals[p.id] ?? 0)}. Edit`}
+                      aria-expanded={editing?.id === p.id}
+                      onClick={() => setEditing(editing?.id === p.id ? null : { id: p.id, name: p.name, error: null })}
+                    >
+                      <Avatar person={p} />
+                      <span className="person-chip__text">
+                        <span className="person-chip__name">{p.name}</span>
+                        {(assign.subtotals[p.id] ?? 0) > 0 && (
+                          <span className="person-chip__amount">{formatCents(assign.subtotals[p.id]!)}</span>
+                        )}
+                      </span>
+                    </button>
                   </li>
-                );
-              })}
-            </ul>
-            <p className="card__note">Includes tax &amp; extras. You'll add the tip next.</p>
+                ))}
+              </ul>
+            )}
+
+            {editing && (
+              <form className="person-editor" onSubmit={saveEdit} noValidate>
+                <label htmlFor="edit-name" className="person-editor__label">
+                  Edit name
+                </label>
+                <div className="person-editor__row">
+                  <input
+                    id="edit-name"
+                    className="field"
+                    type="text"
+                    value={editing.name}
+                    maxLength={MAX_NAME_LENGTH}
+                    autoComplete="off"
+                    autoFocus
+                    enterKeyHint="done"
+                    aria-invalid={!!editing.error || undefined}
+                    onChange={(e) => setEditing({ ...editing, name: e.target.value, error: null })}
+                  />
+                  <button type="submit" className="btn btn--primary btn--compact">
+                    Save
+                  </button>
+                </div>
+                {editing.error && (
+                  <p className="field-error" role="alert">
+                    <Icon name="alert" size={14} /> {editing.error}
+                  </p>
+                )}
+                <div className="person-editor__actions">
+                  <button type="button" className="text-btn text-btn--danger" onClick={() => removePerson(editing.id)}>
+                    <Icon name="trash" size={18} /> Remove {byId.get(editing.id)?.name}
+                  </button>
+                  <button type="button" className="text-btn text-btn--muted" onClick={() => setEditing(null)}>
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
           </section>
-        )}
-      </main>
+
+          {/* ---- Split evenly ---- */}
+          <section className="card">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={splitEvenly}
+              className="switch-row"
+              onClick={() => {
+                dispatch({ type: 'setSplitEvenly', on: !splitEvenly });
+                setSelectedId(null);
+              }}
+            >
+              <span className="switch-row__text">
+                <span className="switch-row__title">Just split evenly</span>
+                <span className="switch-row__hint">Everyone pays the same share of the whole bill</span>
+              </span>
+              <span className="switch" aria-hidden="true">
+                <span className="switch__thumb" />
+              </span>
+            </button>
+          </section>
+
+          {/* ---- Items ---- */}
+          <section className={`card ${splitEvenly ? 'is-muted' : ''}`} aria-labelledby="assign-heading">
+            <div className="card__head">
+              <h2 id="assign-heading" className="card__title">
+                Who had what
+              </h2>
+              {!splitEvenly && assign.lines.length > 0 && (
+                <span className={`card__meta ${assign.unassignedCount ? 'is-warn' : 'is-ok'}`}>
+                  {assignedCount} of {assign.lines.length} assigned
+                </span>
+              )}
+            </div>
+            {assign.lines.length === 0 ? (
+              <p className="card__note">No items yet. Go back and add some.</p>
+            ) : (
+              <ul className="lines">
+                {assign.lines.map((line) => (
+                  <li key={line.id}>
+                    <LineRow
+                      line={line}
+                      people={line.assignedTo.map((id) => byId.get(id)!).filter(Boolean)}
+                      everyone={people.length > 1 && line.assignedTo.length === people.length}
+                      selected={selected?.id === line.id}
+                      interactive={canAssign}
+                      onSelect={() => setSelectedId(selected?.id === line.id ? null : line.id)}
+                    />
+                    {wide && selected?.id === line.id && tray}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {/* ---- Running totals (from the calculation module) ---- */}
+          {assign.beforeTip && (
+            <section className="card only-narrow" aria-labelledby="totals-heading">
+              <div className="card__head">
+                <h2 id="totals-heading" className="card__title">
+                  Before tip
+                </h2>
+              </div>
+              <ul className="totals">
+                {assign.beforeTip.shares.map((share) => {
+                  const p = byId.get(share.personId)!;
+                  return (
+                    <li key={p.id} className="totals__row">
+                      <Avatar person={p} />
+                      <span className="totals__name">{p.name}</span>
+                      <span className="totals__amount">{formatCents(share.total)}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="card__note">Includes tax &amp; extras. You'll add the tip next.</p>
+            </section>
+          )}
+          {wide && <PanelFooter>{footer}</PanelFooter>}
+        </main>
+
+        <aside className="receipt-col only-wide" aria-label="Receipt preview">
+          <AssignReceipt draft={draft} summary={summary} assign={assign} />
+        </aside>
+      </div>
 
       {removed && (
         <Toast
@@ -322,43 +380,7 @@ export function AssignPeople({ draft, assign, dispatch, onBack, onNext }: Props)
         />
       )}
 
-      <ActionBar
-        tray={
-          selected && (
-            <AssignTray
-              line={selected}
-              people={people}
-              onToggle={(personId) => dispatch({ type: 'toggleAssignee', itemId: selected.id, personId })}
-              onEveryone={(on) => dispatch({ type: 'setEveryone', itemId: selected.id, on })}
-              onNext={goToNextItem}
-              onClose={() => setSelectedId(null)}
-              isLast={isLast}
-            />
-          )
-        }
-      >
-        <div className="action-bar__sum" aria-live="polite">
-          {assign.beforeTip ? (
-            <>
-              <span className="action-bar__label">Before tip</span>
-              <span className="action-bar__amount">{formatCents(assign.beforeTip.total)}</span>
-            </>
-          ) : (
-            <>
-              <span className="action-bar__label">Not ready yet</span>
-              <span className="action-bar__blocker">{assign.blocker}</span>
-            </>
-          )}
-        </div>
-        <button
-          type="button"
-          className={`btn btn--primary ${assign.canContinue ? '' : 'is-blocked'}`}
-          aria-disabled={!assign.canContinue}
-          onClick={tryNext}
-        >
-          Next <Icon name="arrowRight" />
-        </button>
-      </ActionBar>
+      {!wide && <ActionBar tray={tray}>{footer}</ActionBar>}
     </>
   );
 }
@@ -377,6 +399,7 @@ function LineRow(props: {
     <>
       <span className="line__top">
         <span className="line__name">{line.label}</span>
+        <span className="leader" aria-hidden="true" />
         <span className="line__price">{formatCents(line.cents)}</span>
       </span>
       <span className="line__who">
@@ -431,11 +454,12 @@ function AssignTray(props: {
   const on = new Set(line.assignedTo);
   const allOn = people.length > 0 && people.every((p) => on.has(p.id));
   const n = line.assignedTo.length;
+  const titleId = useId();
 
   return (
-    <div className="tray" role="group" aria-labelledby="tray-title">
+    <div className="tray" role="group" aria-labelledby={titleId}>
       <div className="tray__head">
-        <p id="tray-title" className="tray__title">
+        <p id={titleId} className="tray__title">
           Who had <strong>{line.label}</strong>?
         </p>
         <span className="tray__price">{formatCents(line.cents)}</span>
