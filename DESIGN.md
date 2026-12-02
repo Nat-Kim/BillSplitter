@@ -43,6 +43,14 @@ Thermal red is used for problems printed on paper ("NEEDS SOMEONE"). Green is fo
 
 ## Screens
 
+### 0. Landing (`#/`)
+Hash routes: `#/` is the landing page, `#/split` is the calculator (works on any static host, Back works). The wordmark links home.
+- On the table, max 1120px. Header: wordmark, **Open calculator** (or **Continue your bill** when a draft has a price or a person), theme toggle.
+- Hero: headline + lede + **Split a bill →**, and a tilted paper receipt of the sample dinner (`src/state/sample.ts`, computed by `splitBill`, so the numbers are real) with stamps, totals and the per-person block.
+- The problem: three pain cards (napkin math, "split it evenly", pennies that don't add up), then an "Even isn't fair" slip comparing the even split to SplitIt's for the same dinner.
+- The fix: the three steps. Why it works: six features with a green left rule.
+- Closing call to action in register colors, then a one-line privacy footer.
+
 ### 1. Add bill
 **Phone (paper sheet):**
 - Sheet header: `SPLITIT` centered, then `BILL · <date> · <time>` in muted mono.

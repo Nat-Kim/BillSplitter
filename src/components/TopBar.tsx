@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { HOME_HREF } from '../useRoute';
 import { loadTheme, saveTheme, type ThemePref } from '../state/storage';
 import { Icon } from './Icon';
 
@@ -36,20 +37,25 @@ function useTheme() {
   return { effective, toggle };
 }
 
-export function TopBar() {
+export function TopBar({ actions, className = '' }: { actions?: ReactNode; className?: string }) {
   const { effective, toggle } = useTheme();
   const toDark = effective === 'light';
   return (
-    <header className="topbar">
-      <span className="wordmark">SplitIt</span>
-      <button
-        type="button"
-        className="icon-btn"
-        onClick={toggle}
-        aria-label={toDark ? 'Switch to dark mode' : 'Switch to light mode'}
-      >
-        <Icon name={toDark ? 'moon' : 'sun'} />
-      </button>
+    <header className={`topbar ${className}`}>
+      <a className="wordmark" href={HOME_HREF} aria-label="SplitIt home">
+        SplitIt
+      </a>
+      <div className="topbar__actions">
+        {actions}
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={toggle}
+          aria-label={toDark ? 'Switch to dark mode' : 'Switch to light mode'}
+        >
+          <Icon name={toDark ? 'moon' : 'sun'} />
+        </button>
+      </div>
     </header>
   );
 }

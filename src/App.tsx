@@ -3,12 +3,18 @@ import { StepIndicator } from './components/StepIndicator';
 import { TopBar } from './components/TopBar';
 import { AddBill } from './screens/AddBill';
 import { AssignPeople } from './screens/AssignPeople';
+import { Landing } from './screens/Landing';
 import { TipResults } from './screens/TipResults';
 import { summarizeAssignments } from './state/assign';
 import { canContinue, type Step } from './state/billDraft';
 import { useBillDraft } from './state/useBillDraft';
+import { useRoute } from './useRoute';
 
 export function App() {
+  return useRoute() === 'split' ? <Calculator /> : <Landing />;
+}
+
+function Calculator() {
   const { draft, dispatch, summary } = useBillDraft();
   const assign = useMemo(() => summarizeAssignments(draft, summary), [draft, summary]);
 

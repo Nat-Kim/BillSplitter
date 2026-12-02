@@ -35,7 +35,7 @@ npm run preview    # serve the production build
 src/
   lib/money/   # cents parsing/formatting, allocate(), splitBill() + tests
   state/       # bill draft reducer, derived totals/errors, localStorage + tests
-  screens/     # AddBill, AssignPeople, TipResults
+  screens/     # Landing (#/), AddBill, AssignPeople, TipResults (#/split)
   components/  # shared UI (MoneyInput, StepIndicator, TopBar, Icon)
   styles.css   # all styles; theme tokens at the top
 ```
