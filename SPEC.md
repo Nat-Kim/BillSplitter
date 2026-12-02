@@ -59,7 +59,7 @@ Split a restaurant bill fairly: everyone pays for what they had, plus their prop
 
 ## Out of scope (v1)
 - Accounts, login, sync, or a backend
-- Ads, tracking, analytics
+- Ads, tracking, analytics (not in v1, but may be added if the app goes public; don't claim "no ads" or "no tracking" in the UI)
 - Receipt photo scanning (Phase 6)
 - Payment integrations (Venmo, e-Transfer, etc.)
 - Multiple currencies or currency conversion

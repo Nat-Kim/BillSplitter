@@ -1,6 +1,6 @@
 # SplitIt — project rules
 
-Mobile-first web app that splits a restaurant bill among friends. No login, no ads, no backend.
+Mobile-first web app that splits a restaurant bill among friends. No login, no backend. Ads may come later if it goes public, so never promise "no ads" or "no tracking" in user-facing copy.
 
 Read before working: [SPEC.md](SPEC.md) (what), [CALCULATIONS.md](CALCULATIONS.md) (math), [DESIGN.md](DESIGN.md) (UI), [ROADMAP.md](ROADMAP.md) (current phase).
 
@@ -8,7 +8,7 @@ Read before working: [SPEC.md](SPEC.md) (what), [CALCULATIONS.md](CALCULATIONS.m
 - React 19 + Vite 8 + TypeScript 7 (strict, `noUncheckedIndexedAccess`)
 - Plain CSS with custom properties (no UI framework); Inter via `@fontsource-variable/inter`
 - Vitest for tests (add React Testing Library in Phase 2)
-- State: React state + `localStorage` for the current bill. No server, no analytics.
+- State: React state + `localStorage` for the current bill. No server; no analytics for now.
 
 ## Rules
 - **All money is integer cents (`number`, always an integer).** Never store or compute money as floats. Convert to/from `"12.34"` strings only at the input/display edge.
