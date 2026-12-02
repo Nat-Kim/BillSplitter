@@ -35,58 +35,11 @@
   --radius-field: 10px;
   --tap: 48px;
   --bar-h: 76px;
-  --tooth: 14px; /* torn-edge tooth width; depth is half */  color-scheme: light;
+  --tooth: 14px; /* torn-edge tooth width; depth is half */
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --bg: #121412;
-    --surface: #1d201d;
-    --field: #262a26;
-    --text: #eceFea;
-    --text-muted: #a3aba2;
-    --primary: #4cc58a;
-    --primary-press: #3fb07a;
-    --on-primary: #0b1f14;
-    --warning: #f5a524;
-    --danger: #f97066;
-    --border: #2e322e;
-    --rule: #4a5049;
-    --paper: #ecede7; /* a touch dimmer than white, to soften the glare at a dark table */
-    --paper-shadow: drop-shadow(0 10px 24px rgb(0 0 0 / 0.55));
-    --panel-shadow: none;
-    --toast-accent: #1f7a4d; /* on the light toast */
-    --pc0: #4cc58a; --pc1: #60a5fa; --pc2: #f5a524; --pc3: #c084fc;
-    --pc4: #f472b6; --pc5: #22d3ee; --pc6: #f87171; --pc7: #a3e635;
-    --on-pc: #121412;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme='dark'] {
-  --bg: #121412;
-  --surface: #1d201d;
-  --field: #262a26;
-  --text: #eceFea;
-  --text-muted: #a3aba2;
-  --primary: #4cc58a;
-  --primary-press: #3fb07a;
-  --on-primary: #0b1f14;
-  --warning: #f5a524;
-  --danger: #f97066;
-  --border: #2e322e;
-  --rule: #4a5049;
-  --paper: #ecede7;
-  --paper-shadow: drop-shadow(0 10px 24px rgb(0 0 0 / 0.55));
-  --panel-shadow: none;
-  --toast-accent: #1f7a4d;
-  --pc0: #4cc58a; --pc1: #60a5fa; --pc2: #f5a524; --pc3: #c084fc;
-  --pc4: #f472b6; --pc5: #22d3ee; --pc6: #f87171; --pc7: #a3e635;
-  --on-pc: #121412;
-  color-scheme: dark;
-}
-
-/* PAPER: the light palette, whatever the theme. Applied to receipts, and to
+/* PAPER: the light palette. Applied to receipts, and to
    the phone sheet (see the < 960px block below). */
 .paper {
   --surface: var(--paper);
@@ -606,6 +559,19 @@ p {
 .back-link {
   align-self: flex-start;
   margin: -12px 0 -8px -4px;
+}
+
+/* Calculator header: back to the landing page. */
+.home-link {
+  margin: 0 -4px 0 0;
+  padding: 0 8px;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .home-link:hover {
+    color: var(--text);
+  }
 }
 
 /* ---------- Charge rows ---------- */

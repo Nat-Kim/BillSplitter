@@ -6,7 +6,7 @@ Read before working: [SPEC.md](SPEC.md) (what), [CALCULATIONS.md](CALCULATIONS.m
 
 ## Tech stack
 - React 19 + Vite 8 + TypeScript 7 (strict, `noUncheckedIndexedAccess`)
-- Plain CSS with custom properties (no UI framework); Inter via `@fontsource-variable/inter`
+- Plain CSS with custom properties (no UI framework); Inter via `@fontsource-variable/inter`. Light theme only — no dark mode.
 - Vitest for tests (add React Testing Library in Phase 2)
 - State: React state + `localStorage` for the current bill. No server; no analytics for now.
 

@@ -12,16 +12,16 @@ Everyone at the table is holding the same object — the paper receipt — so th
 4. **Stamps** — people appear as rubber-stamp initials (outlined circle, slightly rotated) beside receipt lines.
 
 **Three surfaces, never mixed up:**
-- **Table** — the page background. Linen in light mode, near-black in dark mode.
-- **Paper** — receipts and the phone input sheet. **Always light, in both themes** (a touch dimmer in dark mode, like a slip on a dark table). Everything on paper uses the light palette.
-- **Register** — the sticky bottom bar on phones. **Always dark, in both themes.** It's the machine the paper comes out of; the primary button is its "print" key. Desktop has no register (see Layout).
+- **Table** — the page background: linen.
+- **Paper** — receipts and the phone input sheet. Warm off-white; everything on paper uses the paper palette.
+- **Register** — the sticky bottom bar on phones. **Always dark** — the one dark surface. It's the machine the paper comes out of; the primary button is its "print" key. Desktop has no register (see Layout).
 
 Thermal red is used for problems printed on paper ("NEEDS SOMEONE"). Green is for actions.
 
 ## Layout
 ### Phone (< 960px) — you're holding the receipt
 - Single column, content max 520px, centered.
-- Table band at top: wordmark (`SPLITIT`, mono, letter-spaced) + theme toggle, then the step indicator as pills.
+- Table band at top: wordmark (`SPLITIT`, mono, letter-spaced; links to the landing page) and a muted **← Home** link on the right, then the step indicator as pills.
 - Each screen is **one paper sheet** with a torn top edge. Sections inside it are separated by dashed rules (no cards).
 - Inputs are written straight on the paper: transparent, mono, with a dotted baseline; focus shows a light green wash and a solid green underline.
 - The register is docked at the bottom; the assign tray (step 2) rises out of it.
@@ -30,7 +30,6 @@ Thermal red is used for problems printed on paper ("NEEDS SOMEONE"). Green is fo
 - Two columns, max 1200px: a **white panel** on the left (normal Inter form fields, 10px-radius filled inputs) and **the receipt** on the right.
 - The receipt column is sticky so it stays in view while you scroll the panel. It's tilted slightly (0.6°) with a soft shadow and torn edges top and bottom. It is a read-only mirror of the panel — never an input surface.
 - **No register on desktop.** Its content (totals + the primary button) sits at the end of the panel, under a divider. Nothing is docked to the bottom of the window.
-- In dark mode the panel follows the dark theme; the paper stays light.
 
 ## Principles
 - Mobile-first (375px).
@@ -45,7 +44,7 @@ Thermal red is used for problems printed on paper ("NEEDS SOMEONE"). Green is fo
 
 ### 0. Landing (`#/`)
 Hash routes: `#/` is the landing page, `#/split` is the calculator (works on any static host, Back works). The wordmark links home.
-- On the table, max 1120px. Header: wordmark, **Open calculator** (or **Continue your bill** when a draft has a price or a person), theme toggle.
+- On the table, max 1120px. Header: wordmark, **Open calculator** (or **Continue your bill** when a draft has a price or a person).
 - Hero: headline + lede + **Split a bill →**, and a tilted paper receipt of the sample dinner (`src/state/sample.ts`, computed by `splitBill`, so the numbers are real) with stamps, totals and the per-person block.
 - The problem: three pain cards (napkin math, "split it evenly", pennies that don't add up), then an "Even isn't fair" slip comparing the even split to SplitIt's for the same dinner.
 - The fix: the three steps. Why it works: six features with a green left rule.
@@ -70,7 +69,7 @@ Hash routes: `#/` is the landing page, `#/split` is the calculator (works on any
 - `PEOPLE` section: name input + **Add** (Enter adds and keeps the keyboard up), then person chips: stamp, name, and running subtotal once above $0. Tap a chip → inline editor (rename / remove / cancel).
 - "Just split evenly" switch.
 - `WHO HAD WHAT` with "3 of 5" on the right. One tappable row per item: stamps (overlapping) + item name + leaders + price, with names ("Alice & Bob", "Everyone") underneath. Unassigned rows print **NEEDS SOMEONE** in thermal red with a dashed "?" stamp. The selected row gets the green wash.
-- **Assign tray** in the register (dark), when an item is selected: "Who had *Burger*? $15.00 ✕", chips (Everyone + one per person; selected chips fill with the person's dark-palette color and show a check), "Split 2 ways · $7.50 each" and **Next item →** / **Done**. Opens itself on the first unassigned item once you leave the name field. Esc closes it.
+- **Assign tray** in the register (dark), when an item is selected: "Who had *Burger*? $15.00 ✕", chips (Everyone + one per person; selected chips fill with the person's register-palette color and show a check), "Split 2 ways · $7.50 each" and **Next item →** / **Done**. Opens itself on the first unassigned item once you leave the name field. Esc closes it.
 - `BEFORE TIP` section (each person's total with tax & extras) once complete.
 - Register: "Before tip $111.31" + **Next →**, or "Not ready yet / 2 items need someone" with a dimmed (still tappable) Next.
 
@@ -90,25 +89,25 @@ Hash routes: `#/` is the landing page, `#/split` is the calculator (works on any
 **Copy buttons:** **Copy summary** copies everyone's totals (one per screen: in the register or below the slip, never both). Each **Copy <name>'s slip** copies just that person's breakdown.
 
 ## Colors (CSS custom properties)
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--bg` (table) | `#E6E1D3` | `#121412` | Page background |
-| `--surface` | `#FFFFFF` | `#1D201D` | Desktop panel |
-| `--field` | `#F3F4EF` | `#262A26` | Filled inputs (desktop) |
-| `--text` | `#1B1F1B` | `#ECEFEA` | |
-| `--text-muted` | `#4F5549` | `#A3ABA2` | On the table / panel |
-| `--primary` | `#1F7A4D` | `#4CC58A` | |
-| `--warning` | `#B45309` | `#F5A524` | |
-| `--danger` | `#B42318` | `#F97066` | |
-| `--border` | `#D9D5C8` | `#2E322E` | |
+| Token | Value | Use |
+|---|---|---|
+| `--bg` (table) | `#E6E1D3` | Page background |
+| `--surface` | `#FFFFFF` | Desktop panel |
+| `--field` | `#F3F4EF` | Filled inputs (desktop) |
+| `--text` | `#1B1F1B` | |
+| `--text-muted` | `#4F5549` | On the table / panel |
+| `--primary` | `#1F7A4D` | |
+| `--warning` | `#B45309` | |
+| `--danger` | `#B42318` | |
+| `--border` | `#D9D5C8` | |
 
-**Paper** (same in both themes; dark mode dims `--paper` to `#ECEDE7`): `--paper #F7F4EC`, ink `#1B1F1B`, muted ink `#5D6359`, rule `#A9ADA3`, green `#1F7A4D`, thermal red `#B42318`.
+**Paper**: `--paper #F7F4EC`, ink `#1B1F1B`, muted ink `#5D6359`, rule `#A9ADA3`, green `#1F7A4D`, thermal red `#B42318`.
 
-**Register** (same in both themes): background `#161916`, text `#F2EFE6`, muted `#B7BDB4`, button `#4CC58A` with `#0B1F14` text.
+**Register**: background `#161916`, text `#F2EFE6`, muted `#B7BDB4`, button `#4CC58A` with `#0B1F14` text.
 
-**People:** 8 colors (`--pc0`…`--pc7`). Light-palette colors for stamps on paper and avatars on a light panel; dark-palette colors for filled chips in the register and on a dark panel.
+**People:** 8 colors (`--pc0`…`--pc7`). Light-palette colors for stamps on paper and avatars on the panel; brighter register-palette colors for filled chips in the register.
 
-Theme follows `prefers-color-scheme`; a toggle in the header overrides it (saved in `localStorage`).
+Light only — there is no dark mode (removed 2026-12-02). The register is the only dark surface.
 
 ## Typography
 - UI: **Inter Variable** (`@fontsource-variable/inter`), stylistic set `ss01` (open digits). system-ui fallback.

@@ -3,18 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#E6E1D3" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#121412" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#E6E1D3" />
     <meta name="description" content="Split a restaurant bill fairly, to the cent. No login." />
     <title>SplitIt</title>
-    <script>
-      // Apply a saved theme before first paint to avoid a flash.
-      try {
-        var t = localStorage.getItem('splitit:theme');
-        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
-      } catch (e) {}
-    </script>
   </head>
   <body>
     <div id="root"></div>

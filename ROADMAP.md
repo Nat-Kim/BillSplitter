@@ -10,7 +10,7 @@ Each phase ends with passing tests and something you can try. Don't start a phas
 
 ## Phase 2 — Manual entry UI
 - Screen 1: add/edit/delete items, tax, discount, running subtotal.
-- Money input component with validation; theme tokens + light/dark mode.
+- Money input component with validation; theme tokens (light only; dark mode was dropped 2026-12-02).
 - Save bill to `localStorage`.
 - **Done when:** you can enter a full receipt on a phone and refresh without losing it.
 

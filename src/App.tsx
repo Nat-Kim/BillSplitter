@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { Icon } from './components/Icon';
 import { StepIndicator } from './components/StepIndicator';
 import { TopBar } from './components/TopBar';
 import { AddBill } from './screens/AddBill';
@@ -8,7 +9,7 @@ import { TipResults } from './screens/TipResults';
 import { summarizeAssignments } from './state/assign';
 import { canContinue, type Step } from './state/billDraft';
 import { useBillDraft } from './state/useBillDraft';
-import { useRoute } from './useRoute';
+import { HOME_HREF, useRoute } from './useRoute';
 
 export function App() {
   return useRoute() === 'split' ? <Calculator /> : <Landing />;
@@ -28,7 +29,13 @@ function Calculator() {
 
   return (
     <div className={`app app--step${step}`}>
-      <TopBar />
+      <TopBar
+        actions={
+          <a className="text-btn text-btn--muted home-link" href={HOME_HREF}>
+            <Icon name="arrowLeft" size={18} /> Home
+          </a>
+        }
+      />
       <StepIndicator current={step} />
       {step === 1 && <AddBill draft={draft} summary={summary} dispatch={dispatch} onNext={() => go(2)} />}
       {step === 2 && (

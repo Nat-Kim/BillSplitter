@@ -3,7 +3,6 @@ import { emptyDraft, normalize, PALETTE_SIZE, type BillDraft, type DraftItem, ty
 const TIP_CHOICES: TipChoice[] = ['15', '18', '20', '25', 'customPercent', 'customAmount'];
 
 export const DRAFT_KEY = 'splitit:bill:v1';
-export const THEME_KEY = 'splitit:theme';
 
 type KV = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
@@ -92,25 +91,5 @@ export function saveDraft(draft: BillDraft, store: KV | null = browserStorage())
     return true;
   } catch {
     return false;
-  }
-}
-
-export type ThemePref = 'light' | 'dark' | null;
-
-export function loadTheme(store: KV | null = browserStorage()): ThemePref {
-  try {
-    const t = store?.getItem(THEME_KEY);
-    return t === 'light' || t === 'dark' ? t : null;
-  } catch {
-    return null;
-  }
-}
-
-export function saveTheme(theme: ThemePref, store: KV | null = browserStorage()): void {
-  try {
-    if (theme) store?.setItem(THEME_KEY, theme);
-    else store?.removeItem(THEME_KEY);
-  } catch {
-    // ignore — theme just won't persist
   }
 }

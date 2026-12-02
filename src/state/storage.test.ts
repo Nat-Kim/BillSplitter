@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { draftReducer, emptyDraft } from './billDraft';
-import { DRAFT_KEY, loadDraft, loadTheme, saveDraft, saveTheme, THEME_KEY } from './storage';
+import { DRAFT_KEY, loadDraft, saveDraft } from './storage';
 
 function memoryStore(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial));
@@ -91,22 +91,5 @@ describe('draft storage', () => {
     expect(loadDraft(broken).items).toHaveLength(1);
     expect(saveDraft(emptyDraft(), broken)).toBe(false);
     expect(saveDraft(emptyDraft(), null)).toBe(false);
-    expect(loadTheme(broken)).toBeNull();
-    expect(() => saveTheme('dark', broken)).not.toThrow();
-  });
-});
-
-describe('theme storage', () => {
-  it('saves, loads, and clears the theme', () => {
-    const store = memoryStore();
-    expect(loadTheme(store)).toBeNull();
-    saveTheme('dark', store);
-    expect(loadTheme(store)).toBe('dark');
-    saveTheme(null, store);
-    expect(store.data.has(THEME_KEY)).toBe(false);
-  });
-
-  it('ignores junk values', () => {
-    expect(loadTheme(memoryStore({ [THEME_KEY]: 'purple' }))).toBeNull();
   });
 });
