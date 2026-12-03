@@ -630,6 +630,99 @@ p {
   background: color-mix(in srgb, var(--warning) 12%, transparent);
 }
 
+/* ---------- Receipt scanning (step 1) ---------- */
+.scan {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scan--compact {
+  align-items: flex-start;
+  margin: -8px 0 -6px;
+}
+
+.scan .check {
+  margin: 0;
+}
+
+.scan__btn {
+  align-self: stretch;
+  color: var(--primary);
+  box-shadow: inset 0 0 0 1.5px var(--primary);
+}
+
+.scan__note {
+  font-size: 14px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.scan--reading {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding-left: 4px;
+}
+
+.scan__reading-text {
+  flex: 1;
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* A tiny receipt feeding out of the printer while we wait. */
+.scan__printing {
+  flex: none;
+  width: 18px;
+  height: 24px;
+  border: 1.5px solid var(--text);
+  border-top-width: 3px;
+  background: repeating-linear-gradient(var(--text) 0 1.5px, transparent 1.5px 5px) 3px 5px / 9px 100% no-repeat;
+  animation: scan-print 1.1s steps(6) infinite;
+}
+
+@keyframes scan-print {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.scan-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.scan-notice .check {
+  margin: 0;
+}
+
+.scan-notice__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.scan-notice__title {
+  flex: 1;
+  font-weight: 600;
+}
+
+.scan-notice .icon-btn {
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  margin-right: -12px;
+}
+
 /* ---------- The register (sticky action bar) ---------- */
 .action-bar {
   position: fixed;

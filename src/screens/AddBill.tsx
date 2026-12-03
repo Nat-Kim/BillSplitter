@@ -6,8 +6,10 @@ import { ReceiptHeader, usePrintedAt } from '../components/Receipt';
 import { MoneyInput } from '../components/MoneyInput';
 import { useIsWide } from '../components/useIsWide';
 import { PercentInput } from '../components/PercentInput';
+import { ScanNotice, ScanReceipt } from '../components/ScanReceipt';
 import { Toast } from '../components/Toast';
 import { formatCents, formatPercent, MAX_BILL_CENTS } from '../lib/money';
+import { applyScan, type ScanResult, type ScanWarning, type TotalCheck } from '../state/scan';
 import {
   canContinue,
   isBlank,
@@ -35,6 +37,13 @@ export function AddBill({ draft, summary, dispatch, onNext }: Props) {
   const [undo, setUndo] = useState<{ item: DraftItem; index: number } | null>(null);
   const [discountOpen, setDiscountOpen] = useState(() => draft.discount.trim() !== '');
   const [focusedId, setFocusedId] = useState<string | null>(null);
+  /** The bill as it was before the last scan, for the Undo toast. */
+  const [scanUndo, setScanUndo] = useState<BillDraft | null>(null);
+  const [scanNotice, setScanNotice] = useState<{
+    itemCount: number;
+    totalCheck: TotalCheck | null;
+    warnings: ScanWarning[];
+  } | null>(null);
   const printedAt = usePrintedAt();
   const wide = useIsWide();
 
@@ -60,6 +69,7 @@ export function AddBill({ draft, summary, dispatch, onNext }: Props) {
     const next = draft.items[index + 1];
     dispatch({ type: 'removeItem', id: item.id });
     setUndo({ item, index });
+    setScanUndo(null);
     if (next) setPendingFocus(next.id);
   };
 
@@ -92,7 +102,29 @@ export function AddBill({ draft, summary, dispatch, onNext }: Props) {
       setShowAllErrors(false);
       setDiscountOpen(false);
       setUndo(null);
+      setScanUndo(null);
+      setScanNotice(null);
     }
+  };
+
+  const onScanned = (result: ScanResult) => {
+    const { draft: scanned, totalCheck, warnings } = applyScan(draft, result);
+    dispatch({ type: 'replaceDraft', draft: scanned });
+    setScanUndo(draft);
+    setUndo(null);
+    setScanNotice({ itemCount: scanned.items.filter((it) => !isBlank(it)).length, totalCheck, warnings });
+    // Show problems (e.g. a price that couldn't be read) right away, not after leaving the field.
+    setTouched(new Set(scanned.items.map((it) => it.id)));
+    setShowAllErrors(false);
+    setDiscountOpen(scanned.discount !== '');
+  };
+
+  const undoScan = () => {
+    if (!scanUndo) return;
+    dispatch({ type: 'replaceDraft', draft: scanUndo });
+    setDiscountOpen(scanUndo.discount.trim() !== '');
+    setScanUndo(null);
+    setScanNotice(null);
   };
 
   const taxIsPercent = draft.taxMode === 'percent';
@@ -146,6 +178,9 @@ export function AddBill({ draft, summary, dispatch, onNext }: Props) {
         <main className="screen sheet">
           <ReceiptHeader meta={`Bill · ${printedAt}`} />
           <h1 className="screen__title screen__title--wide">What's on the bill?</h1>
+
+          <ScanReceipt hasItems={itemCount > 0} onScanned={onScanned} />
+          {scanNotice && <ScanNotice {...scanNotice} onDismiss={() => setScanNotice(null)} />}
 
           <section className="card" aria-labelledby="items-heading">
             <div className="card__head">
@@ -311,6 +346,17 @@ export function AddBill({ draft, summary, dispatch, onNext }: Props) {
           <BillReceipt draft={draft} summary={summary} focusedId={focusedId} />
         </aside>
       </div>
+
+      {scanUndo && !undo && (
+        <Toast
+          key={`scan-${scanUndo.items[0]?.id ?? ''}`}
+          message="Receipt scanned"
+          actionLabel="Undo"
+          ms={8000}
+          onDismiss={() => setScanUndo(null)}
+          onAction={undoScan}
+        />
+      )}
 
       {undo && (
         <Toast
