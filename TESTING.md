@@ -119,3 +119,17 @@ Step 1: Platter `10`, Tax `1.30`. Step 2: Jo, Kai, Lee, Platter → Everyone. St
 - [ ] Delete an item → **Undo** brings it back in the same spot
 - [ ] Refresh the page at any step → everything is still there
 - [ ] Tax % `14.975` on $50.00 → $7.49 (Québec, rounds half up)
+
+## Test 5 — Scan a receipt (Step 1)
+
+Needs `ANTHROPIC_API_KEY` in `.env.local` (local) or in Vercel's env vars (preview/production). Each scan costs about 2¢.
+
+- [ ] Empty bill → big **Scan a receipt** button with the privacy line under it
+- [ ] Pick a clear receipt photo → "Reading your receipt…" (~5 s) → items, tax and receipt subtotal filled in; "Scanned N items. Check them against your receipt."; "✓ Adds up to the receipt total"
+- [ ] A "2 × …" line becomes two items whose prices add up to the line
+- [ ] **Undo** in the toast puts the bill back exactly as it was
+- [ ] Scan again with items on the bill → asks "Replace the items…?"; Cancel keeps them
+- [ ] **Cancel** while reading → back to the button, bill unchanged
+- [ ] A photo that isn't a receipt → "Couldn't read that receipt…"; bill unchanged
+- [ ] Phone: take a new photo with the camera (comes out upright) and pick one from the library
+- [ ] Airplane mode → "Couldn't reach the scanner…"

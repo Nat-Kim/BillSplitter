@@ -1,4 +1,10 @@
-# Phase 6 — Receipt scanning: plan (draft)
+# Phase 6 — Receipt scanning: plan
+
+> **Status (2026-12-03): built and live.** Kept as the design record. Where the build differs from the plan below:
+> - Open questions answered: `@anthropic-ai/sdk` added; model Opus 5.5 at low effort (first real scan: 2,941 in / 250 out tokens ≈ 1.7¢); "2 × Beer" expands into separate items; a scan **replaces** the items; a tip written on the receipt is **not** filled in, only used by the total check.
+> - The photo picker has no `capture` attribute, so phones offer both camera and library.
+> - Errors show under the scan button (not in a toast); success shows an Undo toast.
+> - Not done yet: the accuracy check (§5, only one receipt tested) and the Vercel rate-limit rule (§4) — see ROADMAP.md follow-ups.
 
 **Approach (decided 2026-12-02):** the phone sends a photo to one Vercel Function, which asks a Claude vision model to read it and returns structured JSON. That JSON fills in Screen 1, and the user reviews it before continuing. Manual entry stays as the fallback.
 

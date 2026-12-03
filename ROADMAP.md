@@ -30,10 +30,14 @@ Each phase ends with passing tests and something you can try. Don't start a phas
 - Add PWA manifest + icons so it can be added to the home screen; works offline.
 - **Done when:** the app loads on a real phone from a public URL.
 
-## Phase 6 — Receipt scanning
+## Phase 6 — Receipt scanning ✅ (shipped 2026-12-03)
 - Take/upload a photo → extract items + prices → pre-fill Screen 1 for review.
-- Decide on approach first (on-device OCR vs. a vision API); privacy note if images leave the device.
+- Approach decided 2026-12-02: a vision API (Claude, via one Vercel Function), not on-device OCR. Privacy note under the button. Details and reasoning: [PHASE6-PLAN.md](PHASE6-PLAN.md).
 - Manual entry stays the fallback; user always reviews before continuing.
+- **Follow-ups:**
+  - Accuracy check on 10–20 varied receipts (only one tested so far); then decide effort level and whether Claude Haiku 5.5 is accurate enough (much cheaper).
+  - Vercel Firewall rate-limit rule on `/api/scan` (e.g. 10/min per IP).
+  - Decide whether a tip written on the receipt should pre-fill Step 3.
 
 ## Phase 7 — Polish
 - Accessibility pass (screen reader labels, focus order, contrast check).

@@ -116,3 +116,22 @@ People: Jo, Kai, Lee share one $10.00 platter. Tax $1.30. Tip 15%.
 | Kai | 3.33 | 0.43 | 0.50 | **4.26** |
 | Lee | 3.33 | 0.43 | 0.50 | **4.26** |
 | **Bill** | 10.00 | 1.30 | 1.50 | **12.80** |
+
+## Example 6 — Scanned receipt (quantity lines and the total check)
+The scanner returns amounts as printed text; each goes through `parseCents` (`src/state/scan.ts`).
+Receipt: `3 × Taco 10.00`, `1 × Beer 7.00`, GST `0.85`, PST `1.36`, subtotal `17.00`, total `19.21`.
+
+- **Quantity lines** become one item per unit so different people can be assigned each one: `allocate(1000, [1,1,1])` → **3.34 / 3.33 / 3.33** (sums to exactly 10.00). Lines with more than 10 units stay as one item, e.g. `12× Wings`.
+- **Several tax lines** are added in cents: 85 + 136 = **2.21**, entered as the tax amount.
+- **Total check:** items − discounts + taxes + service charge = 1700 − 0 + 221 + 0 = **19.21** = printed total → "✓ Adds up to the receipt total". If the printed total includes a tip written on the receipt, `scanned + tip = printed` also counts as a match.
+- If one price is misread (Beer `7.10`), the check gives 19.31 ≠ 19.21 → "Adds up to $19.31, but the receipt total is $19.21. Look for a misread price." Warning only; it never blocks.
+
+| Item | Price |
+|---|---|
+| Taco | 3.34 |
+| Taco | 3.33 |
+| Taco | 3.33 |
+| Beer | 7.00 |
+| **Subtotal** | 17.00 |
+| Tax | 2.21 |
+| **Total** | **19.21** ✓ |

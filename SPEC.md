@@ -3,7 +3,7 @@
 Split a restaurant bill fairly: everyone pays for what they had, plus their proportional share of tax and tip. Totals always match the bill to the cent.
 
 ## Features (v1)
-- Enter receipt items manually (name + price).
+- Enter receipt items manually (name + price), or **scan a receipt photo** to fill them in (see "Receipt scanning").
 - Add people by name (2–20).
 - Assign each item to one or more people; shared items split evenly among them.
 - Optional bill-level discount (e.g. "$10 off" coupon).
@@ -22,6 +22,7 @@ Split a restaurant bill fairly: everyone pays for what they had, plus their prop
 ## The 3-step flow
 
 ### 1. Add bill
+- "Scan a receipt" at the top (a big button while the bill is empty, a small "Scan a receipt instead" link once it has items).
 - Add items: name (optional, defaults to "Item 1"…) and price.
 - Edit or delete any item (with Undo). Running subtotal shown at the bottom.
 - Enter tax, service charge, optional discount, and optional receipt subtotal check.
@@ -41,6 +42,14 @@ Split a restaurant bill fairly: everyone pays for what they had, plus their prop
 - Check line confirms the totals match the bill; footer shows the bill total.
 - Copy summary / Share, plus a copy button per person for their own slip. "Edit people" to go back, "Start new bill" to start over.
 
+## Receipt scanning
+- Tap "Scan a receipt" → the phone offers the camera or the photo library. The photo is shrunk in the browser (1600px long side, JPEG) and sent to `/api/scan`, which asks Claude (Anthropic's API) to read it. Under the button: "Your photo is sent to our AI provider to read it." The photo isn't stored or logged by us.
+- While reading (~5 s): "Reading your receipt…" with **Cancel**.
+- A scan **replaces** the items and charges (tax, service charge, discount, receipt subtotal). People and the tip choice are kept; who-had-what is cleared. If the bill already has items, it asks first.
+- Afterwards: "Scanned N items. Check them against your receipt.", the total check (✓ or a warning — see CALCULATIONS.md Example 6), any warnings, and an **Undo** toast (8 s) that restores the bill as it was.
+- The user always reviews Step 1 before Next; manual entry is the fallback for everything.
+- Cost: about 2¢ per scan (Claude Opus 5.5, low effort). Spending is capped by the prepaid Anthropic credit balance.
+
 ## Edge cases
 | Case | Behavior |
 |---|---|
@@ -55,12 +64,19 @@ Split a restaurant bill fairly: everyone pays for what they had, plus their prop
 | Items don't match receipt subtotal | Warning only; doesn't block. |
 | Removing a person | Their items become unassigned (or reassigned if others share them). |
 | Duplicate person name | Rejected. |
+| Scan: "2 × Beer 14.00" | Two "Beer" items of 7.00; uneven amounts split with `allocate` (3 × 10.00 → 3.34 / 3.33 / 3.33). More than 10 units → one item, "12× Wings". |
+| Scan: several tax lines (GST + PST) | Added together into the tax amount. |
+| Scan: a price or charge it can't read | Price kept as printed so the normal price error shows; an unreadable charge is left empty with a warning ("Couldn't read the tax…"). |
+| Scan: items don't add up to the printed total | Warning with both amounts; doesn't block. |
+| Scan: tip written on the receipt | Not filled in (the tip is chosen in Step 3); only used so a total that includes it still counts as a match. |
+| Scan: not a receipt / too blurry | "Couldn't read that receipt. Try a flat, well-lit photo…"; bill unchanged. |
+| Scan: offline, scanner busy or not set up | A clear message under the button; bill unchanged. |
+| Scan: photo the browser can't open (e.g. HEIC on desktop Chrome) | "Couldn't open that photo. Try a JPEG or PNG." |
 | Very long names | Truncated with ellipsis in chips; full name in breakdown. |
 
 ## Out of scope (v1)
-- Accounts, login, sync, or a backend
+- Accounts, login, sync, or a database (the only server code is the receipt scanner, `api/scan`)
 - Ads, tracking, analytics (not in v1, but may be added if the app goes public; don't claim "no ads" or "no tracking" in the UI)
-- Receipt photo scanning (Phase 6)
 - Payment integrations (Venmo, e-Transfer, etc.)
 - Multiple currencies or currency conversion
 - Itemized tax rates (e.g. alcohol taxed differently) — one tax amount per bill

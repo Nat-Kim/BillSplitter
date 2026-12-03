@@ -1,4 +1,5 @@
-// The 5 worked examples from CALCULATIONS.md. Keep this file in sync with the doc.
+// Worked examples 1–5 from CALCULATIONS.md. Keep this file in sync with the doc.
+// Example 6 (scanned receipts) is tested in src/state/scan.test.ts.
 import { describe, expect, it } from 'vitest';
 import { splitBill } from './splitBill';
 import { byPerson, makeBill } from './testHelpers';

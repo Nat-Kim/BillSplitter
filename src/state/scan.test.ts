@@ -21,6 +21,36 @@ function scan(overrides: Partial<ScanResult> = {}): ScanResult {
 const filled = (items: { name: string; price: string }[]) => items.filter((i) => i.name || i.price);
 const prices = (items: { price: string }[]) => items.map((i) => i.price);
 
+describe('CALCULATIONS.md examples', () => {
+  it('Example 6 — scanned receipt (quantity lines and the total check)', () => {
+    const scanned = scan({
+      items: [
+        { name: 'Taco', quantity: 3, lineTotal: '10.00' },
+        { name: 'Beer', quantity: 1, lineTotal: '7.00' },
+      ],
+      taxes: ['0.85', '1.36'],
+      subtotal: '17.00',
+      total: '19.21',
+    });
+    const { draft, totalCheck } = applyScan(emptyDraft(), scanned);
+    expect(filled(draft.items).map((i) => [i.name, i.price])).toEqual([
+      ['Taco', '3.34'],
+      ['Taco', '3.33'],
+      ['Taco', '3.33'],
+      ['Beer', '7.00'],
+    ]);
+    expect(draft.tax).toBe('2.21');
+    expect(totalCheck).toEqual({ printed: 1921, scanned: 1921, matches: true });
+
+    // A misread price ("7.00" read as "7.10") shows up against the printed total.
+    const misread = applyScan(emptyDraft(), {
+      ...scanned,
+      items: [scanned.items[0]!, { name: 'Beer', quantity: 1, lineTotal: '7.10' }],
+    });
+    expect(misread.totalCheck).toEqual({ printed: 1921, scanned: 1931, matches: false });
+  });
+});
+
 describe('expandItem', () => {
   it('keeps a single item as one row', () => {
     const rows = expandItem({ name: '  Margherita   pizza ', quantity: 1, lineTotal: '18.00' });
