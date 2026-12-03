@@ -130,6 +130,15 @@ describe('handleScan', () => {
     expect(body).toEqual({ error: 'busy' });
   });
 
+  it('reports "not-configured" when the account is out of credit', async () => {
+    const { res, body, log } = await scan(request(upload), async () => {
+      throw new Anthropic.BadRequestError(400, undefined, 'Your credit balance is too low', new Headers());
+    });
+    expect(res.status).toBe(500);
+    expect(body).toEqual({ error: 'not-configured' });
+    expect(log.mock.calls[0]![0]).toMatchObject({ outcome: 'not-configured', status: 400 });
+  });
+
   it('reports "not-configured" when the API key is missing', async () => {
     const res = await handleScan(request(upload), {
       createMessage: () => {

@@ -141,7 +141,12 @@ export async function handleScan(request: Request, deps: ScanDeps): Promise<Resp
     if (error instanceof Anthropic.RateLimitError || error instanceof Anthropic.InternalServerError) {
       return fail('busy', { status: error.status });
     }
-    if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError) {
+    if (
+      error instanceof Anthropic.AuthenticationError ||
+      error instanceof Anthropic.PermissionDeniedError ||
+      // 400: e.g. "credit balance is too low" — retrying won't help, so don't suggest it.
+      error instanceof Anthropic.BadRequestError
+    ) {
       return fail('not-configured', { status: error.status });
     }
     if (error instanceof Anthropic.APIError) return fail('failed', { status: error.status });
