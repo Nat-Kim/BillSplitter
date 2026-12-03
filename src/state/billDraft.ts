@@ -65,6 +65,8 @@ export type DraftAction =
   | { type: 'setSplitEvenly'; on: boolean }
   | { type: 'setStep'; step: Step }
   | { type: 'setTip'; patch: Partial<TipFields> }
+  /** Swap in a whole draft: a scanned receipt (see scan.ts), or the old one on Undo. */
+  | { type: 'replaceDraft'; draft: BillDraft }
   | { type: 'reset' };
 
 let counter = 0;
@@ -172,6 +174,8 @@ export function draftReducer(draft: BillDraft, action: DraftAction): BillDraft {
       return { ...draft, step: action.step };
     case 'setTip':
       return { ...draft, ...action.patch };
+    case 'replaceDraft':
+      return normalize(action.draft);
     case 'reset':
       return emptyDraft();
   }
