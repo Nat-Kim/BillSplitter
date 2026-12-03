@@ -36,7 +36,7 @@ Each phase ends with passing tests and something you can try. Don't start a phas
 - Manual entry stays the fallback; user always reviews before continuing.
 - **Follow-ups:**
   - Accuracy check on 10–20 varied receipts (only one tested so far); then decide effort level and whether Claude Haiku 5.5 is accurate enough (much cheaper).
-  - Vercel Firewall rate-limit rule on `/api/scan` (e.g. 10/min per IP).
+  - ~~Vercel Firewall rate-limit rule on `/api/scan`~~ Done 2026-12-03: fixed window, 5 requests / 60 s per IP → 429 (app shows "Too many scans in a row…").
   - Decide whether a tip written on the receipt should pre-fill Step 3.
 
 ## Phase 7 — Polish

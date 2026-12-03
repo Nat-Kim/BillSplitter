@@ -71,6 +71,7 @@ Split a restaurant bill fairly: everyone pays for what they had, plus their prop
 | Scan: tip written on the receipt | Not filled in (the tip is chosen in Step 3); only used so a total that includes it still counts as a match. |
 | Scan: not a receipt / too blurry | "Couldn't read that receipt. Try a flat, well-lit photo…"; bill unchanged. |
 | Scan: offline, scanner busy or not set up | A clear message under the button; bill unchanged. |
+| Scan: more than 5 scans a minute from one IP | Vercel Firewall answers 429 → "Too many scans in a row. Wait a few minutes…"; bill unchanged. |
 | Scan: photo the browser can't open (e.g. HEIC on desktop Chrome) | "Couldn't open that photo. Try a JPEG or PNG." |
 | Very long names | Truncated with ellipsis in chips; full name in breakdown. |
 
