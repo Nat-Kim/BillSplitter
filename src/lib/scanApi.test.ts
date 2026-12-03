@@ -42,6 +42,7 @@ describe('requestScan', () => {
     [422, { error: 'unreadable' }, 'unreadable'],
     [413, { error: 'too-large' }, 'too-large'],
     [503, { error: 'busy' }, 'busy'],
+    [429, '<html>Too Many Requests</html>', 'rate-limited'],
     [500, { error: 'not-configured' }, 'unavailable'],
     [502, { error: 'failed' }, 'failed'],
     [500, '<html>Internal error</html>', 'failed'],
@@ -62,7 +63,15 @@ describe('requestScan', () => {
   });
 
   it('has a message for every reason', () => {
-    const reasons: ScanFailureReason[] = ['offline', 'unreadable', 'too-large', 'busy', 'unavailable', 'failed'];
+    const reasons: ScanFailureReason[] = [
+      'offline',
+      'unreadable',
+      'too-large',
+      'busy',
+      'rate-limited',
+      'unavailable',
+      'failed',
+    ];
     for (const reason of reasons) expect(scanFailureMessage(reason)).toMatch(/\w/);
   });
 });

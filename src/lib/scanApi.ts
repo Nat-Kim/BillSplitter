@@ -3,7 +3,14 @@
 import type { ScanResult } from '../state/scan';
 import type { ImageUpload } from './image';
 
-export type ScanFailureReason = 'offline' | 'unreadable' | 'too-large' | 'busy' | 'unavailable' | 'failed';
+export type ScanFailureReason =
+  | 'offline'
+  | 'unreadable'
+  | 'too-large'
+  | 'busy'
+  | 'rate-limited'
+  | 'unavailable'
+  | 'failed';
 
 export class ScanFailure extends Error {
   constructor(readonly reason: ScanFailureReason) {
@@ -39,6 +46,9 @@ export async function requestScan(
     throw new ScanFailure('offline');
   }
 
+  // Vercel Firewall's rate-limit rule on /api/scan answers 429 before our function runs.
+  if (response.status === 429) throw new ScanFailure('rate-limited');
+
   const body: unknown = await response.json().catch(() => null);
   if (response.ok && isObject(body) && Array.isArray(body.items)) return body as unknown as ScanResult;
 
@@ -56,6 +66,8 @@ export function scanFailureMessage(reason: ScanFailureReason): string {
       return 'That photo is too large. Try a different one.';
     case 'busy':
       return 'The scanner is busy. Try again in a minute.';
+    case 'rate-limited':
+      return 'Too many scans in a row. Wait a few minutes and try again, or enter the bill by hand.';
     case 'unavailable':
       return "Scanning isn't available right now. You can still enter the bill by hand.";
     case 'failed':
