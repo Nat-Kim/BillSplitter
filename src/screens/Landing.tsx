@@ -40,7 +40,7 @@ export function Landing() {
             Everyone pays for what <em>they</em> ordered.
           </h1>
           <p className="hero__lede">
-            SplitIt turns a restaurant receipt into an exact total for each person — shared plates, tax and tip
+            DivvyIt turns a restaurant receipt into an exact total for each person — shared plates, tax and tip
             included — in about a minute. Right in your browser, at the table.
           </p>
           <div className="hero__cta">
@@ -53,7 +53,7 @@ export function Landing() {
           <div className="paper-wrap" style={{ '--tilt': '1.4deg' } as CSSProperties}>
             <div className="paper">
               <div className="rhead">
-                <span className="rhead__brand">SplitIt</span>
+                <span className="rhead__brand">DivvyIt</span>
                 <span className="rhead__meta">Table 4 · Friday · 8:42 PM</span>
               </div>
               <hr className="rule" />
@@ -154,7 +154,7 @@ export function Landing() {
                 <div className="compare__row compare__row--head" role="row">
                   <span role="columnheader">Person</span>
                   <span role="columnheader">Evenly</span>
-                  <span role="columnheader">SplitIt</span>
+                  <span role="columnheader">DivvyIt</span>
                 </div>
                 {SAMPLE_PEOPLE.map((p, i) => {
                   const diff = overpay[i]!;
@@ -246,7 +246,7 @@ export function Landing() {
       </section>
 
       <footer className="lfooter">
-        <span className="wordmark wordmark--sm">SplitIt</span>
+        <span className="wordmark wordmark--sm">DivvyIt</span>
         <span>No login. Your bill is saved on your device.</span>
         <a className="lfooter__link" href={PRIVACY_HREF}>
           Privacy

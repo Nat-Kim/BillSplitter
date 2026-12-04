@@ -89,7 +89,7 @@ export function summaryText(draft: BillDraft, r: Results): string {
     const pct = r.tip.percent !== null ? ` (${r.tip.percent}%${draft.tipBase === 'postTax' ? ' after tax' : ''})` : '';
     parts.push(`tip ${formatCents(result.tip)}${pct}`);
   }
-  lines.push('', capitalize(parts.join(' + ')), 'Split with SplitIt');
+  lines.push('', capitalize(parts.join(' + ')), 'Split with DivvyIt · divvyit.ca');
   return lines.join('\n');
 }
 
@@ -106,7 +106,7 @@ export function personSlipText(draft: BillDraft, r: Results, index: number): str
   if (share.tax) lines.push(`• Tax: ${formatCents(share.tax)}`);
   if (share.serviceCharge) lines.push(`• Service charge: ${formatCents(share.serviceCharge)}`);
   if (share.tip) lines.push(`• Tip: ${formatCents(share.tip)}`);
-  lines.push('', `Bill total ${formatCents(r.result.total)} · Split with SplitIt`);
+  lines.push('', `Bill total ${formatCents(r.result.total)} · Split with DivvyIt · divvyit.ca`);
   return lines.join('\n');
 }
 

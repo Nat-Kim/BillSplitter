@@ -16,7 +16,7 @@ interface DevRequest extends AsyncIterable<Uint8Array<ArrayBuffer>> {
  */
 function devScanApi(): Plugin {
   return {
-    name: 'splitit-dev-scan-api',
+    name: 'divvyit-dev-scan-api',
     apply: 'serve',
     configureServer(server) {
       let client: { key: string; anthropic: Anthropic } | undefined;

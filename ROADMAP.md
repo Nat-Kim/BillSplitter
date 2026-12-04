@@ -1,4 +1,4 @@
-# SplitIt — roadmap
+# DivvyIt — roadmap
 
 Each phase ends with passing tests and something you can try. Don't start a phase before the previous one is done.
 

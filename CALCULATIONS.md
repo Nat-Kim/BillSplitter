@@ -1,4 +1,4 @@
-# SplitIt — calculation rules
+# DivvyIt — calculation rules
 
 All amounts are **integer cents**. No floats, ever. `$12.34` → `1234`.
 

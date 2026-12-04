@@ -1,6 +1,6 @@
 {
-  "name": "SplitIt — split the bill to the cent",
-  "short_name": "SplitIt",
+  "name": "DivvyIt — split the bill to the cent",
+  "short_name": "DivvyIt",
   "description": "Split a restaurant bill fairly, to the cent. Scan the receipt, tap who had what, add the tip.",
   "start_url": "/#/split",
   "scope": "/",

@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot\..").Path
 $public = Join-Path $root 'public'
 $edge = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
-$work = Join-Path ([IO.Path]::GetTempPath()) 'splitit-icons'
+$work = Join-Path ([IO.Path]::GetTempPath()) 'divvyit-icons'
 New-Item -ItemType Directory -Force $work | Out-Null
 
 function Render-Page([string]$html, [int]$w, [int]$h, [string]$out, [switch]$Transparent) {

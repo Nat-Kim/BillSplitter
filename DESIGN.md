@@ -1,4 +1,4 @@
-# SplitIt — design
+# DivvyIt — design
 
 Calm, friendly, fast to use one-handed at a dinner table. Numbers are the hero.
 
@@ -21,7 +21,7 @@ Thermal red is used for problems printed on paper ("NEEDS SOMEONE"). Green is fo
 ## Layout
 ### Phone (< 960px) — you're holding the receipt
 - Single column, content max 520px, centered.
-- Table band at top: wordmark (`SPLITIT`, mono, letter-spaced; links to the landing page) and a muted **← Home** link on the right, then the step indicator as pills.
+- Table band at top: wordmark (`DIVVYIT`, mono, letter-spaced; links to the landing page) and a muted **← Home** link on the right, then the step indicator as pills.
 - Each screen is **one paper sheet** with a torn top edge. Sections inside it are separated by dashed rules (no cards).
 - Inputs are written straight on the paper: transparent, mono, with a dotted baseline; focus shows a light green wash and a solid green underline.
 - The register is docked at the bottom; the assign tray (step 2) rises out of it.
@@ -46,7 +46,7 @@ Thermal red is used for problems printed on paper ("NEEDS SOMEONE"). Green is fo
 Hash routes: `#/` is the landing page, `#/split` is the calculator (works on any static host, Back works). The wordmark links home.
 - On the table, max 1120px. Header: wordmark, **Open calculator** (or **Continue your bill** when a draft has a price or a person).
 - Hero: headline + lede + **Split a bill →**, and a tilted paper receipt of the sample dinner (`src/state/sample.ts`, computed by `splitBill`, so the numbers are real) with stamps, totals and the per-person block.
-- The problem: three pain cards (napkin math, "split it evenly", pennies that don't add up), then an "Even isn't fair" slip comparing the even split to SplitIt's for the same dinner.
+- The problem: three pain cards (napkin math, "split it evenly", pennies that don't add up), then an "Even isn't fair" slip comparing the even split to DivvyIt's for the same dinner.
 - The fix: the three steps. Why it works: six features with a green left rule.
 - Closing call to action in register colors, then a footer: wordmark, "No login. Your bill is saved on your device." and a **Privacy** link.
 
@@ -54,11 +54,11 @@ Hash routes: `#/` is the landing page, `#/split` is the calculator (works on any
 Table background with one paper sheet (max 640px) of plain-language text: sections under dashed rules, links in green, "Split a bill →" at the end. "← Home" in the top bar.
 
 ### Icon & link preview
-Icon: a paper receipt torn into two halves on SplitIt green (`public/favicon.svg`). Link preview (`og-image.png`, 1200×630): headline on linen with a tilted per-person receipt. Regenerate PNGs with `scripts/make-icons.ps1`.
+Icon: a paper receipt torn into two halves on DivvyIt green (`public/favicon.svg`). Link preview (`og-image.png`, 1200×630): headline on linen with a tilted per-person receipt. Regenerate PNGs with `scripts/make-icons.ps1`.
 
 ### 1. Add bill
 **Phone (paper sheet):**
-- Sheet header: `SPLITIT` centered, then `BILL · <date> · <time>` in muted mono.
+- Sheet header: `DIVVYIT` centered, then `BILL · <date> · <time>` in muted mono.
 - `ITEMS` label with the count on the right. Each row: name input, price input (right-aligned, tabular), delete (48px hit area overlapping the paper padding). Last row is always the dashed "ADD AN ITEM" row. Enter on name → price; Enter on price → next row.
 - Prices tidy on blur (`$1200` → `1,200.00`). Errors show under the row after leaving the field, or for all fields when Next is tapped (focus jumps to the first one).
 - Delete shows an "Undo" toast for 5s.

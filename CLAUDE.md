@@ -1,4 +1,4 @@
-# SplitIt — project rules
+# DivvyIt — project rules
 
 Mobile-first web app that splits a restaurant bill among friends. No login, no database. The only server code is one Vercel Function, `api/scan`, which reads receipt photos with the Claude API. Ads may come later if it goes public, so never promise "no ads" or "no tracking" in user-facing copy.
 

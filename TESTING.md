@@ -1,4 +1,4 @@
-# SplitIt — manual test script
+# DivvyIt — manual test script
 
 Start the app with `npm run dev` (computer) or `npm run dev:phone` (phone on the same Wi-Fi).
 Every expected number below is checked by the automated tests too (`npm test`).
@@ -58,7 +58,7 @@ Tax: `12.81`. Receipt subtotal (optional): `98.50`.
   • Tax: $5.12
   • Tip: $7.08
 
-  Bill total $129.04 · Split with SplitIt
+  Bill total $129.04 · Split with DivvyIt · divvyit.ca
   ```
 - [ ] Custom → % → `17.5` shows "Use a whole number from 0 to 100"
 - [ ] Copy summary (back on 18%), paste somewhere:
@@ -70,7 +70,7 @@ Tax: `12.81`. Receipt subtotal (optional): `98.50`.
   • Cara: $21.39
 
   Items $98.50 + tax $12.81 + tip $17.73 (18%)
-  Split with SplitIt
+  Split with DivvyIt · divvyit.ca
   ```
 
 **Service charge warning.** Go back to Step 1, set Service charge `15`, return to Step 3 (18%).

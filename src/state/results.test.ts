@@ -97,7 +97,7 @@ describe('summaryText', () => {
         '• Cara: $21.39',
         '',
         'Items $98.50 + tax $12.81 + tip $17.73 (18%)',
-        'Split with SplitIt',
+        'Split with DivvyIt · divvyit.ca',
       ].join('\n'),
     );
   });
@@ -128,7 +128,7 @@ describe('personSlipText', () => {
         '• Tax: $5.12',
         '• Tip: $7.08',
         '',
-        'Bill total $129.04 · Split with SplitIt',
+        'Bill total $129.04 · Split with DivvyIt · divvyit.ca',
       ].join('\n'),
     );
   });

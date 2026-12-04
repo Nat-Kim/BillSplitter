@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- SplitIt: a paper receipt torn into two halves, on SplitIt green. -->
+  <!-- DivvyIt: a paper receipt torn into two halves, on DivvyIt green. -->
   <rect width="512" height="512" rx="112" fill="#1F7A4D"/>
   <!-- Left half: torn edge on the right, zigzag top and bottom -->
   <g transform="rotate(-6 196 256)">

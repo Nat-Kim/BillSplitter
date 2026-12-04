@@ -32,9 +32,9 @@ function reply(text: string, stop: Anthropic.Beta.BetaStopReason = 'end_turn'): 
 }
 
 function request(body: unknown, headers: Record<string, string> = {}, method = 'POST'): Request {
-  return new Request('https://splitit.example/api/scan', {
+  return new Request('https://divvyit.example/api/scan', {
     method,
-    headers: { origin: 'https://splitit.example', host: 'splitit.example', 'content-type': 'application/json', ...headers },
+    headers: { origin: 'https://divvyit.example', host: 'divvyit.example', 'content-type': 'application/json', ...headers },
     body: method === 'POST' ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined,
   });
 }

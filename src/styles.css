@@ -1,5 +1,5 @@
 /* =====================================================================
-   SplitIt — receipt-flavored (DESIGN.md)
+   DivvyIt — receipt-flavored (DESIGN.md)
    Three surfaces: the TABLE (page, follows the theme), PAPER (always
    light) and the REGISTER (bottom bar, always dark).
    Mobile-first: < 960px each screen is one paper sheet; ≥ 960px it is a

@@ -30,11 +30,11 @@ export function Paper(props: { label?: string; labelledBy?: string; tilt?: numbe
   );
 }
 
-/** Centered "SPLITIT" + a muted meta line. */
+/** Centered "DIVVYIT" + a muted meta line. */
 export function ReceiptHeader({ meta }: { meta: string }) {
   return (
     <header className="rhead">
-      <p className="rhead__brand">SplitIt</p>
+      <p className="rhead__brand">DivvyIt</p>
       <p className="rhead__meta">{meta}</p>
     </header>
   );

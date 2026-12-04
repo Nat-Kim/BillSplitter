@@ -1,4 +1,4 @@
-# SplitIt — spec
+# DivvyIt — spec
 
 Split a restaurant bill fairly: everyone pays for what they had, plus their proportional share of tax and tip. Totals always match the bill to the cent.
 

@@ -20,7 +20,7 @@ export function Privacy() {
         <p className="prose__updated">Last updated December 3, 2026</p>
 
         <p>
-          SplitIt splits a restaurant bill. There's no account or sign-up, and we don't have a database of bills or
+          DivvyIt splits a restaurant bill. There's no account or sign-up, and we don't have a database of bills or
           users. Here's what happens to your information.
         </p>
 
@@ -54,7 +54,7 @@ export function Privacy() {
 
         <h2>Hosting</h2>
         <p>
-          SplitIt is hosted by{' '}
+          DivvyIt is hosted by{' '}
           <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noreferrer">
             Vercel
           </a>
