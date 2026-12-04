@@ -47,7 +47,7 @@ Split a restaurant bill fairly: everyone pays for what they had, plus their prop
 ## Receipt scanning
 - Tap "Scan a receipt" → the phone offers the camera or the photo library. The photo is shrunk in the browser (1600px long side, JPEG) and sent to `/api/scan`, which asks Claude (Anthropic's API) to read it. Under the button: "Your photo is sent to our AI provider to read it." The photo isn't stored or logged by us.
 - While reading (~5 s): "Reading your receipt…" with **Cancel**.
-- A scan **replaces** the items and charges (tax, service charge, discount, receipt subtotal). People and the tip choice are kept; who-had-what is cleared. If the bill already has items, it asks first.
+- A scan **replaces** the items and charges (tax, service charge, discount, receipt subtotal). People are kept; who-had-what is cleared. The tip choice is kept unless the receipt has a tip written on it (see edge cases). If the bill already has items, it asks first.
 - Afterwards: "Scanned N items. Check them against your receipt.", the total check (✓ or a warning — see CALCULATIONS.md Example 6), any warnings, and an **Undo** toast (8 s) that restores the bill as it was.
 - The user always reviews Step 1 before Next; manual entry is the fallback for everything.
 - Cost: about 2¢ per scan (Claude Opus 5.5, low effort). Spending is capped by the prepaid Anthropic credit balance.
@@ -70,7 +70,7 @@ Split a restaurant bill fairly: everyone pays for what they had, plus their prop
 | Scan: several tax lines (GST + PST) | Added together into the tax amount. |
 | Scan: a price or charge it can't read | Price kept as printed so the normal price error shows; an unreadable charge is left empty with a warning ("Couldn't read the tax…"). |
 | Scan: items don't add up to the printed total | Warning with both amounts; doesn't block. |
-| Scan: tip written on the receipt | Not filled in (the tip is chosen in Step 3); only used so a total that includes it still counts as a match. |
+| Scan: tip written on the receipt | Pre-fills Step 3 as a custom $ tip; the scan note says "Tip of $X from the receipt is set for step 3." Undo restores the previous tip choice. A total that includes the tip still counts as a match. Suggested-tip guides ("18% = $12.50") are not a tip. No tip, a $0 tip, or an unreadable one (with a warning) keep the current tip choice. |
 | Scan: not a receipt / too blurry | "Couldn't read that receipt. Try a flat, well-lit photo…"; bill unchanged. |
 | Scan: offline, scanner busy or not set up | A clear message under the button; bill unchanged. |
 | Scan: more than 5 scans a minute from one IP | Vercel Firewall answers 429 → "Too many scans in a row. Wait a few minutes…"; bill unchanged. |

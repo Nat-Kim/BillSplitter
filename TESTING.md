@@ -127,6 +127,7 @@ Needs `ANTHROPIC_API_KEY` in `.env.local` (local) or in Vercel's env vars (previ
 - [ ] Empty bill → big **Scan a receipt** button with the privacy line under it
 - [ ] Pick a clear receipt photo → "Reading your receipt…" (~5 s) → items, tax and receipt subtotal filled in; "Scanned N items. Check them against your receipt."; "✓ Adds up to the receipt total"
 - [ ] A "2 × …" line becomes two items whose prices add up to the line
+- [ ] A receipt with a tip written on it → "Tip of $X from the receipt is set for step 3"; Step 3 shows Custom $ with that amount. A receipt with only suggested-tip lines ("18% = …") leaves the tip alone
 - [ ] **Undo** in the toast puts the bill back exactly as it was
 - [ ] Scan again with items on the bill → asks "Replace the items…?"; Cancel keeps them
 - [ ] **Cancel** while reading → back to the button, bill unchanged

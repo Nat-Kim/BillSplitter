@@ -43,6 +43,7 @@ export function AddBill({ draft, summary, dispatch, onNext }: Props) {
     itemCount: number;
     totalCheck: TotalCheck | null;
     warnings: ScanWarning[];
+    tipFromReceipt: number | null;
   } | null>(null);
   const printedAt = usePrintedAt();
   const wide = useIsWide();
@@ -108,11 +109,16 @@ export function AddBill({ draft, summary, dispatch, onNext }: Props) {
   };
 
   const onScanned = (result: ScanResult) => {
-    const { draft: scanned, totalCheck, warnings } = applyScan(draft, result);
+    const { draft: scanned, totalCheck, warnings, tipFromReceipt } = applyScan(draft, result);
     dispatch({ type: 'replaceDraft', draft: scanned });
     setScanUndo(draft);
     setUndo(null);
-    setScanNotice({ itemCount: scanned.items.filter((it) => !isBlank(it)).length, totalCheck, warnings });
+    setScanNotice({
+      itemCount: scanned.items.filter((it) => !isBlank(it)).length,
+      totalCheck,
+      warnings,
+      tipFromReceipt,
+    });
     // Show problems (e.g. a price that couldn't be read) right away, not after leaving the field.
     setTouched(new Set(scanned.items.map((it) => it.id)));
     setShowAllErrors(false);

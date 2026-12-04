@@ -16,7 +16,7 @@ export interface ScanResult {
   serviceCharge: string;
   /** Discounts, comps and coupons, as positive amounts. */
   discounts: string[];
-  /** A tip already written on the receipt; "" if none. Not applied (yet): reported only. */
+  /** A tip already written on the receipt; "" if none. Pre-fills step 3 as a custom $ tip. */
   tip: string;
   /** Printed subtotal; "" if none. */
   subtotal: string;
@@ -39,6 +39,7 @@ export type ScanWarning =
   | 'unreadable-tax'
   | 'unreadable-service'
   | 'unreadable-discount'
+  | 'unreadable-tip'
   | 'no-items';
 
 export interface ScanOutcome {
@@ -46,6 +47,8 @@ export interface ScanOutcome {
   warnings: ScanWarning[];
   /** How the scan compares with the printed total; null if no total was printed or readable. */
   totalCheck: TotalCheck | null;
+  /** Tip written on the receipt, in cents, now set as the step 3 tip; null if there was none. */
+  tipFromReceipt: number | null;
 }
 
 export interface TotalCheck {
@@ -56,8 +59,9 @@ export interface TotalCheck {
 }
 
 /**
- * Replace the draft's items and charges with what was scanned. People and tip settings
- * are kept; assignments are cleared because the items are all new.
+ * Replace the draft's items and charges with what was scanned. People are kept; assignments
+ * are cleared because the items are all new. A tip written on the receipt becomes the step 3
+ * tip (custom $); otherwise the user's tip choice is kept.
  */
 export function applyScan(draft: BillDraft, scan: ScanResult): ScanOutcome {
   const warnings: ScanWarning[] = [];
@@ -70,6 +74,9 @@ export function applyScan(draft: BillDraft, scan: ScanResult): ScanOutcome {
   if (service === null) warnings.push('unreadable-service');
   const discount = sumAmounts(scan.discounts);
   if (discount === null) warnings.push('unreadable-discount');
+  const tip = sumAmounts([scan.tip]);
+  if (tip === null) warnings.push('unreadable-tip');
+  const tipFromReceipt = tip !== null && tip > 0 ? tip : null;
 
   const next = normalize({
     ...draft,
@@ -81,10 +88,16 @@ export function applyScan(draft: BillDraft, scan: ScanResult): ScanOutcome {
     serviceCharge: amountField(service),
     discount: amountField(discount),
     receiptSubtotal: parseCents(scan.subtotal, MAX_BILL_CENTS) === null ? '' : scan.subtotal.trim(),
+    ...(tipFromReceipt !== null && { tipChoice: 'customAmount', tipAmount: centsToInput(tipFromReceipt) }),
     step: 1,
   });
 
-  return { draft: next, warnings, totalCheck: checkTotal(scan, items, { tax, service, discount }) };
+  return {
+    draft: next,
+    warnings,
+    totalCheck: checkTotal(scan, items, { tax, service, discount }),
+    tipFromReceipt,
+  };
 }
 
 /** "2 × Beer $14.00" → two "Beer" rows of 7.00; uneven splits use allocate() so they sum exactly. */

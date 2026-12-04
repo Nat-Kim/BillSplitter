@@ -98,6 +98,7 @@ const WARNING_TEXT: Record<ScanWarning, string> = {
   'unreadable-tax': "Couldn't read the tax. Enter it from the receipt.",
   'unreadable-service': "Couldn't read the service charge. Enter it from the receipt.",
   'unreadable-discount': "Couldn't read the discount. Enter it from the receipt.",
+  'unreadable-tip': "Couldn't read the tip written on the receipt. You can set it in step 3.",
 };
 
 /** Shown after a scan: what was found, whether it adds up to the printed total, and anything to fix. */
@@ -105,9 +106,10 @@ export function ScanNotice(props: {
   itemCount: number;
   totalCheck: TotalCheck | null;
   warnings: ScanWarning[];
+  tipFromReceipt: number | null;
   onDismiss: () => void;
 }) {
-  const { itemCount, totalCheck, warnings, onDismiss } = props;
+  const { itemCount, totalCheck, warnings, tipFromReceipt, onDismiss } = props;
   return (
     <div className="scan-notice" role="status">
       <div className="scan-notice__head">
@@ -130,6 +132,11 @@ export function ScanNotice(props: {
             {formatCents(totalCheck.printed)}. Look for a misread price.
           </p>
         ))}
+      {tipFromReceipt !== null && (
+        <p className="check check--ok">
+          <Icon name="check" size={16} /> Tip of {formatCents(tipFromReceipt)} from the receipt is set for step 3.
+        </p>
+      )}
       {warnings.map((w) => (
         <p key={w} className="check check--warn">
           <Icon name="alert" size={16} /> {WARNING_TEXT[w]}

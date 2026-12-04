@@ -168,6 +168,40 @@ describe('applyScan', () => {
     expect(draft).toMatchObject({ taxMode: 'amount', taxPercent: '', tax: '3.90' });
   });
 
+  it('pre-fills a tip written on the receipt as a custom $ tip for step 3', () => {
+    const d = draftReducer(emptyDraft(), { type: 'setTip', patch: { tipChoice: '20' } });
+    const { draft, tipFromReceipt, warnings } = applyScan(d, { ...receipt, tip: '6' });
+    expect(warnings).toEqual([]);
+    expect(tipFromReceipt).toBe(600);
+    expect(draft).toMatchObject({ tipChoice: 'customAmount', tipAmount: '6.00' });
+  });
+
+  it.each([
+    ['no tip on the receipt', ''],
+    ['a $0 tip line', '0.00'],
+  ])('keeps the chosen tip when there is %s', (_label, tip) => {
+    const d = draftReducer(emptyDraft(), { type: 'setTip', patch: { tipChoice: '20' } });
+    const { draft, tipFromReceipt } = applyScan(d, { ...receipt, tip });
+    expect(tipFromReceipt).toBeNull();
+    expect(draft).toMatchObject({ tipChoice: '20', tipAmount: '' });
+  });
+
+  it('warns and keeps the chosen tip when the written tip is unreadable', () => {
+    const d = draftReducer(emptyDraft(), { type: 'setTip', patch: { tipChoice: '15' } });
+    const { draft, tipFromReceipt, warnings } = applyScan(d, { ...receipt, tip: '8,5O' });
+    expect(warnings).toEqual(['unreadable-tip']);
+    expect(tipFromReceipt).toBeNull();
+    expect(draft.tipChoice).toBe('15');
+  });
+
+  it('Undo brings back the tip choice from before the scan', () => {
+    const before = draftReducer(emptyDraft(), { type: 'setTip', patch: { tipChoice: '25' } });
+    let d = draftReducer(before, { type: 'replaceDraft', draft: applyScan(before, { ...receipt, tip: '5' }).draft });
+    expect(d.tipChoice).toBe('customAmount');
+    d = draftReducer(d, { type: 'replaceDraft', draft: before });
+    expect(d).toMatchObject({ tipChoice: '25', tipAmount: '' });
+  });
+
   it('records a service charge', () => {
     const { draft } = applyScan(emptyDraft(), { ...receipt, serviceCharge: '4.50' });
     expect(draft.serviceCharge).toBe('4.50');

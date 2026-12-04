@@ -43,7 +43,7 @@ Not items: subtotal, total, balance due, tax lines, service charges, tips, disco
 taxes: one entry per tax line (e.g. GST and PST separately). If tax is only shown as included in prices, use [].
 serviceCharge: a service charge, auto-gratuity or delivery/admin fee added by the restaurant; "" if none.
 discounts: discounts, comps, coupons and voids that reduce the bill, as positive amounts.
-tip: a tip already printed or handwritten on the receipt; "" if none.
+tip: a tip actually added to this bill, printed or handwritten (e.g. a "Tip" line or an amount written in the tip box); "" if none. Suggested-tip guides ("18% = 12.50, 20% = 13.90") and an empty tip line are not a tip.
 subtotal and total: as printed; "" if not shown.
 
 readable: false if the image is not a receipt, or too blurry, dark or cut off to read the prices; then leave the lists empty and the amounts "".`;
