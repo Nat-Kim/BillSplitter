@@ -5,7 +5,7 @@ import { TopBar } from '../components/TopBar';
 import { formatCents } from '../lib/money';
 import { SAMPLE_ITEMS, SAMPLE_PEOPLE, sampleSplit } from '../state/sample';
 import { loadDraft } from '../state/storage';
-import { SPLIT_HREF } from '../useRoute';
+import { PRIVACY_HREF, SPLIT_HREF } from '../useRoute';
 
 const person = (id: string) => SAMPLE_PEOPLE.find((p) => p.id === id)!;
 
@@ -224,8 +224,8 @@ export function Landing() {
             <p>Split an appetizer two ways or the whole table — or flip “split evenly” when that really is fair.</p>
           </li>
           <li>
-            <h3>Private by design</h3>
-            <p>No account, no server. Your bill stays on your phone, saved in case you close the tab.</p>
+            <h3>No account needed</h3>
+            <p>No sign-up. Your bill is saved on your phone in case you close the tab. Scanning sends only the photo you pick, to be read.</p>
           </li>
           <li>
             <h3>Made for one hand</h3>
@@ -241,13 +241,16 @@ export function Landing() {
       {/* ---------- Final CTA ---------- */}
       <section className="lcta" aria-labelledby="cta-title">
         <h2 id="cta-title" className="lcta__title">Next time the check comes, you’ve got it.</h2>
-        <p className="lcta__lede">Free, private and ready before the server comes back with the card machine.</p>
+        <p className="lcta__lede">Free, no sign-up, and ready before the server comes back with the card machine.</p>
         <StartButton resume={resume} />
       </section>
 
       <footer className="lfooter">
         <span className="wordmark wordmark--sm">SplitIt</span>
-        <span>No login. Your bill never leaves your device.</span>
+        <span>No login. Your bill is saved on your device.</span>
+        <a className="lfooter__link" href={PRIVACY_HREF}>
+          Privacy
+        </a>
       </footer>
     </div>
   );

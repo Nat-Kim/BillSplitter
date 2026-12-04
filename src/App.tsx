@@ -5,6 +5,7 @@ import { TopBar } from './components/TopBar';
 import { AddBill } from './screens/AddBill';
 import { AssignPeople } from './screens/AssignPeople';
 import { Landing } from './screens/Landing';
+import { Privacy } from './screens/Privacy';
 import { TipResults } from './screens/TipResults';
 import { summarizeAssignments } from './state/assign';
 import { canContinue, type Step } from './state/billDraft';
@@ -12,7 +13,10 @@ import { useBillDraft } from './state/useBillDraft';
 import { HOME_HREF, useRoute } from './useRoute';
 
 export function App() {
-  return useRoute() === 'split' ? <Calculator /> : <Landing />;
+  const route = useRoute();
+  if (route === 'split') return <Calculator />;
+  if (route === 'privacy') return <Privacy />;
+  return <Landing />;
 }
 
 function Calculator() {

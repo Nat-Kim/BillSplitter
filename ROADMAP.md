@@ -27,7 +27,7 @@ Each phase ends with passing tests and something you can try. Don't start a phas
 
 ## Phase 5 — Deploy
 - Static host (Netlify, Vercel, or GitHub Pages) with HTTPS.
-- Add PWA manifest + icons so it can be added to the home screen; works offline.
+- Add PWA manifest + icons so it can be added to the home screen; works offline. *(Manifest, icons and link preview done 2026-12-03; offline support (service worker) not done — optional, scanning needs a connection anyway.)*
 - **Done when:** the app loads on a real phone from a public URL.
 
 ## Phase 6 — Receipt scanning ✅ (shipped 2026-12-03)

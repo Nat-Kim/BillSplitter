@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- Source for public/og-image.png (1200x630), the link preview card. Render with scripts/make-icons.ps1.
+     {{ROOT}} is replaced with the project folder's file:// URL so the fonts load. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Inter; src: url('{{ROOT}}node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: Mono; src: url('{{ROOT}}node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2'); font-weight: 100 800; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; background: #E6E1D3; color: #1B1F1B;
+         font-family: Inter, system-ui, sans-serif; font-feature-settings: 'ss01'; display: flex; align-items: center; gap: 64px; padding: 0 80px; }
+  .copy { flex: 1; }
+  .mark { display: flex; align-items: center; gap: 14px; font-family: Mono, monospace; font-size: 26px; font-weight: 700; letter-spacing: 0.22em; }
+  .mark img { width: 52px; height: 52px; }
+  h1 { margin-top: 36px; font-size: 68px; line-height: 1.04; letter-spacing: -0.03em; font-weight: 800; }
+  h1 em { font-style: normal; color: #1F7A4D; }
+  p { margin-top: 24px; font-size: 28px; line-height: 1.35; color: #4F5549; max-width: 560px; }
+  .receipt { width: 400px; padding: 40px 32px; background: #F7F4EC; transform: rotate(2.5deg);
+             font-family: Mono, monospace; font-size: 22px; font-variant-numeric: tabular-nums;
+             filter: drop-shadow(0 18px 26px rgb(40 35 20 / 0.18));
+             --t: 18px;
+             mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--t) 51% repeat-x,
+                   conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--t) 51% repeat-x; }
+  .label { font-size: 15px; letter-spacing: 0.16em; color: #5D6359; margin-bottom: 14px; }
+  .row { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; }
+  .row span:first-child { white-space: nowrap; }
+  .dots { flex: 1; border-bottom: 2px dotted #A9ADA3; transform: translateY(-5px); }
+  .rule { border-top: 2px dashed #A9ADA3; margin: 14px 0; }
+  .total { font-weight: 700; font-size: 26px; }
+  .ok { margin-top: 16px; font-size: 17px; color: #1F7A4D; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="copy">
+    <div class="mark"><img src="{{ROOT}}public/favicon.svg" alt="">SPLITIT</div>
+    <h1>Everyone pays for what <em>they</em> ordered.</h1>
+    <p>Snap the receipt, tap who had what, add the tip. Totals add up to the cent.</p>
+  </div>
+  <div class="receipt">
+    <div class="label">PER PERSON</div>
+    <div class="row"><span>Maya</span><span class="dots"></span><span>38.42</span></div>
+    <div class="row"><span>Josh</span><span class="dots"></span><span>24.17</span></div>
+    <div class="row"><span>Priya</span><span class="dots"></span><span>31.06</span></div>
+    <div class="rule"></div>
+    <div class="row total"><span>TOTAL</span><span class="dots"></span><span>93.65</span></div>
+    <div class="ok">✓ Exactly the bill, to the cent</div>
+  </div>
+</body>
+</html>

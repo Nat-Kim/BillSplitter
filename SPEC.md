@@ -18,6 +18,8 @@ Split a restaurant bill fairly: everyone pays for what they had, plus their prop
 - "Copy <name>'s slip": plain text of one person's breakdown (their items, discount, tax, service charge, tip and total), to send to just that person.
 - "Start new bill" clears everything (with confirm).
 - Bill is saved in `localStorage` so a refresh doesn't lose it. "New bill" clears it.
+- Privacy page (`#/privacy`), linked from the landing footer and the scan note: what stays on the phone, what scanning sends (to Anthropic) and what isn't kept, and hosting (Vercel; IP used for the scan rate limit). Update it whenever that changes.
+- Link preview (Open Graph image + text) and app icons, so the link looks right in group chats and "Add to Home Screen" gets a proper icon (opens at `#/split`).
 
 ## The 3-step flow
 

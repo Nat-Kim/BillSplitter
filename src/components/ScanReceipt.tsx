@@ -3,6 +3,7 @@ import { shrinkPhoto } from '../lib/image';
 import { formatCents } from '../lib/money';
 import { requestScan, ScanFailure, scanFailureMessage } from '../lib/scanApi';
 import type { ScanResult, ScanWarning, TotalCheck } from '../state/scan';
+import { PRIVACY_HREF } from '../useRoute';
 import { Icon } from './Icon';
 
 type Status = { kind: 'idle' } | { kind: 'reading' } | { kind: 'error'; message: string };
@@ -80,7 +81,7 @@ export function ScanReceipt({ hasItems, onScanned }: { hasItems: boolean; onScan
       {!hasItems && (
         <p className="scan__note">
           Take a photo and we'll fill in the items for you to check. Your photo is sent to our AI provider to read
-          it.
+          it. <a href={PRIVACY_HREF}>Privacy</a>
         </p>
       )}
       {status.kind === 'error' && (

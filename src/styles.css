@@ -2675,6 +2675,78 @@ a.btn {
   color: var(--text);
 }
 
+.lfooter__link,
+.scan__note a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lfooter__link {
+  display: inline-grid;
+  place-items: center;
+  min-height: var(--tap);
+  padding: 0 12px;
+}
+
+/* ---------- Privacy page (#/privacy) ---------- */
+.prose {
+  max-width: 640px;
+  margin: 8px auto 0;
+  padding: 28px 20px calc(40px + env(safe-area-inset-bottom));
+  background: var(--paper);
+  line-height: 1.6;
+}
+
+.prose h1 {
+  font-size: 32px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.prose__updated {
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.prose h2 {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1.5px dashed var(--rule);
+  font-size: 19px;
+}
+
+.prose p,
+.prose ul {
+  margin-top: 12px;
+}
+
+.prose ul {
+  padding-left: 22px;
+}
+
+.prose li + li {
+  margin-top: 8px;
+}
+
+.prose a:not(.btn) {
+  color: var(--primary);
+  text-underline-offset: 3px;
+}
+
+.prose .btn {
+  margin-top: 16px;
+}
+
+@media (min-width: 720px) {
+  .prose {
+    padding: 40px 48px 48px;
+  }
+}
+
 @media (min-width: 720px) {
   .pains,
   .steps-how {

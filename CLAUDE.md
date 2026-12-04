@@ -44,6 +44,9 @@ src/
   state/       # bill draft reducer, derived totals/errors, localStorage, scan → draft + tests
   screens/     # Landing (#/), AddBill, AssignPeople, TipResults (#/split)
   components/  # shared UI (MoneyInput, StepIndicator, TopBar, Icon, ScanReceipt)
+  screens/Privacy.tsx # #/privacy — keep it true whenever what we send or store changes
   styles.css   # all styles; theme tokens at the top
+public/        # favicon.svg (icon source), generated PNG icons + og-image.png, manifest.webmanifest
+scripts/       # make-icons.ps1 regenerates the PNGs from favicon.svg and og-image.html (uses Edge headless)
 vite.config.ts # also a dev-only plugin serving /api/scan
 ```
