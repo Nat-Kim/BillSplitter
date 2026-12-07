@@ -79,7 +79,7 @@ Split a restaurant bill fairly: everyone pays for what they had, plus their prop
 
 ## Out of scope (v1)
 - Accounts, login, sync, or a database (the only server code is the receipt scanner, `api/scan`)
-- Ads, tracking, analytics (not in v1, but may be added if the app goes public; don't claim "no ads" or "no tracking" in the UI)
+- Ads, or analytics beyond Vercel Web Analytics' anonymous visit counts (may be added if the app goes public; don't claim "no ads" or "no tracking" in the UI)
 - Payment integrations (Venmo, e-Transfer, etc.)
 - Multiple currencies or currency conversion
 - Itemized tax rates (e.g. alcohol taxed differently) — one tax amount per bill

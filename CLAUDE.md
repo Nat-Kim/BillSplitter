@@ -8,7 +8,7 @@ Read before working: [SPEC.md](SPEC.md) (what), [CALCULATIONS.md](CALCULATIONS.m
 - React 19 + Vite 8 + TypeScript 7 (strict, `noUncheckedIndexedAccess`)
 - Plain CSS with custom properties (no UI framework); Inter via `@fontsource-variable/inter`. Light theme only — no dark mode.
 - Vitest for tests (add React Testing Library in Phase 2)
-- State: React state + `localStorage` for the current bill. No analytics for now.
+- State: React state + `localStorage` for the current bill. Analytics: Vercel Web Analytics only (cookie-free; two script tags in `index.html`, no npm package). Nothing else.
 - Receipt scanning: `api/scan.ts` (Vercel Function) → Claude API via `@anthropic-ai/sdk` (server only — never import it from `src/`). Model `claude-opus-5-5`, low effort, structured JSON output. Needs `ANTHROPIC_API_KEY` (Vercel env vars for Preview + Production; `.env.local` locally, git-ignored). Billing is prepaid credit in the Anthropic Console; auto-reload off, so the balance caps spending.
 
 ## Rules

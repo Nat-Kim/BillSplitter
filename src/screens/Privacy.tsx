@@ -17,7 +17,7 @@ export function Privacy() {
       />
       <main className="prose">
         <h1>Privacy</h1>
-        <p className="prose__updated">Last updated December 3, 2026</p>
+        <p className="prose__updated">Last updated December 7, 2026</p>
 
         <p>
           DivvyIt splits a restaurant bill. There's no account or sign-up, and we don't have a database of bills or
@@ -60,6 +60,13 @@ export function Privacy() {
           </a>
           . Like any website, its servers receive basic request information such as your IP address and browser type.
           We use the IP address to limit how many scans one network can make in a minute, to prevent abuse.
+        </p>
+
+        <h2>Visit counts</h2>
+        <p>
+          We use Vercel Web Analytics to count visits and see which pages are viewed, along with things like the
+          country, browser and type of device. It doesn't use cookies, and we see totals, not individual people. Your
+          bill's items, prices and names are never included.
         </p>
 
         <h2>Changes</h2>

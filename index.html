@@ -29,5 +29,12 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+
+    <!-- Vercel Web Analytics (cookie-free visit/page-view counts). Vercel serves the script on
+         deployments with Analytics enabled; locally it 404s harmlessly. Keep #/privacy in step. -->
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
   </body>
 </html>
