@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type Dispatch, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type Dispatch, type KeyboardEvent, type ReactNode } from 'react';
 import { ActionBar, PanelFooter } from '../components/ActionBar';
 import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
@@ -138,30 +138,51 @@ export function TipResults({ draft, summary, dispatch, onBack, onNewBill }: Prop
               <span className="card__meta card__meta--strong">{formatCents(result.tip)}</span>
             </div>
 
-            <div className="seg seg--5" role="radiogroup" aria-label="Tip amount">
-              {TIP_PRESETS.map((p) => (
-                <SegButton key={p} on={draft.tipChoice === p} onClick={() => setTip({ tipChoice: p })}>
-                  {p}%
-                </SegButton>
-              ))}
-              <SegButton
-                on={isCustom}
-                onClick={() => !isCustom && setTip({ tipChoice: draft.tipAmount ? 'customAmount' : 'customPercent' })}
-              >
-                Custom
-              </SegButton>
-            </div>
+            <RadioSeg
+              className="seg--5"
+              label="Tip amount"
+              options={[
+                ...TIP_PRESETS.map((p) => ({
+                  key: String(p),
+                  label: `${p}%`,
+                  on: draft.tipChoice === p,
+                  select: () => setTip({ tipChoice: p }),
+                })),
+                {
+                  key: 'custom',
+                  label: 'Custom',
+                  on: isCustom,
+                  select: (how: SelectedBy) => {
+                    if (!isCustom) setTip({ tipChoice: draft.tipAmount ? 'customAmount' : 'customPercent' });
+                    // A tap on Custom means "let me type one": go to the field. Arrow keys stay in the group.
+                    if (how === 'click') requestAnimationFrame(() => document.getElementById('tip-custom')?.focus());
+                  },
+                },
+              ]}
+            />
 
             {isCustom && (
               <div className="tip-custom">
-                <div className="seg seg--2" role="radiogroup" aria-label="Custom tip as">
-                  <SegButton on={draft.tipChoice === 'customPercent'} onClick={() => setTip({ tipChoice: 'customPercent' })}>
-                    %
-                  </SegButton>
-                  <SegButton on={draft.tipChoice === 'customAmount'} onClick={() => setTip({ tipChoice: 'customAmount' })}>
-                    $
-                  </SegButton>
-                </div>
+                <RadioSeg
+                  className="seg--2"
+                  label="Custom tip as"
+                  options={[
+                    {
+                      key: 'percent',
+                      label: '%',
+                      ariaLabel: 'Percent',
+                      on: draft.tipChoice === 'customPercent',
+                      select: () => setTip({ tipChoice: 'customPercent' }),
+                    },
+                    {
+                      key: 'amount',
+                      label: '$',
+                      ariaLabel: 'Dollar amount',
+                      on: draft.tipChoice === 'customAmount',
+                      select: () => setTip({ tipChoice: 'customAmount' }),
+                    },
+                  ]}
+                />
                 {draft.tipChoice === 'customPercent' ? (
                   <PercentInput
                     id="tip-custom"
@@ -333,7 +354,7 @@ export function TipResults({ draft, summary, dispatch, onBack, onNewBill }: Prop
               <p className="support-note">
                 Saved you some math?{' '}
                 <a className="support-note__link" href={SUPPORT_URL} target="_blank" rel="noreferrer">
-                  Buy me a coffee
+                  Buy me a coffee<span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </p>
             )}
@@ -378,11 +399,61 @@ export function TipResults({ draft, summary, dispatch, onBack, onNewBill }: Prop
   );
 }
 
-function SegButton({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
+type SelectedBy = 'click' | 'key';
+
+interface SegOption {
+  key: string;
+  label: string;
+  /** Spoken name, when the visible label is just a symbol. */
+  ariaLabel?: string;
+  on: boolean;
+  select: (how: SelectedBy) => void;
+}
+
+/**
+ * Segmented control that behaves like a radio group (WAI-ARIA pattern): one Tab stop, on the
+ * selected option; arrow keys (and Home/End) move between options and select as they go.
+ */
+function RadioSeg({ label, options, className }: { label: string; options: SegOption[]; className: string }) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const current = options.findIndex((o) => o.on);
+  const tabStop = current === -1 ? 0 : current;
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const last = options.length - 1;
+    const from = refs.current.findIndex((el) => el === document.activeElement);
+    if (from === -1) return;
+    let to: number;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') to = from === last ? 0 : from + 1;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') to = from === 0 ? last : from - 1;
+    else if (e.key === 'Home') to = 0;
+    else if (e.key === 'End') to = last;
+    else return;
+    e.preventDefault();
+    refs.current[to]?.focus();
+    options[to]?.select('key');
+  };
+
   return (
-    <button type="button" role="radio" aria-checked={on} className={`seg__btn ${on ? 'is-on' : ''}`} onClick={onClick}>
-      {children}
-    </button>
+    <div className={`seg ${className}`} role="radiogroup" aria-label={label} onKeyDown={onKeyDown}>
+      {options.map((o, i) => (
+        <button
+          key={o.key}
+          ref={(el) => {
+            refs.current[i] = el;
+          }}
+          type="button"
+          role="radio"
+          aria-checked={o.on}
+          aria-label={o.ariaLabel}
+          tabIndex={i === tabStop ? 0 : -1}
+          className={`seg__btn ${o.on ? 'is-on' : ''}`}
+          onClick={() => o.select('click')}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -455,8 +526,11 @@ function SumRow({ label, cents, total }: { label: string; cents: number; total?:
 function Row({ label, cents, extra, className }: { label: ReactNode; cents: number; extra?: boolean; className?: string }) {
   return (
     <div className={`breakdown__row ${extra ? 'breakdown__row--extra' : ''} ${className ?? ''}`}>
-      <dt>{label}</dt>
-      <span className="leader" aria-hidden="true" />
+      {/* The leader sits inside <dt>: a <dl> row may only hold <dt> and <dd>. */}
+      <dt>
+        <span className="breakdown__label">{label}</span>
+        <span className="leader" aria-hidden="true" />
+      </dt>
       <dd>{formatCents(cents)}</dd>
     </div>
   );

@@ -1530,6 +1530,13 @@ button.line:active {
 }
 
 .breakdown dt {
+  display: flex;
+  align-items: baseline;
+  flex: 1;
+  min-width: 0;
+}
+
+.breakdown__label {
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -1990,8 +1997,9 @@ button.line:active {
   font-weight: 600;
 }
 
-.proof.is-ok .proof__verdict { color: var(--primary); }
-.proof.is-warn .proof__verdict { color: var(--warning); }
+/* On the linen table, so a shade darker than the tokens to stay >= 4.5:1. */
+.proof.is-ok .proof__verdict { color: #17643d; }
+.proof.is-warn .proof__verdict { color: #92400e; }
 
 /* =====================================================================
    Desktop (≥ 960px): white panel on the left, the receipt on the table
