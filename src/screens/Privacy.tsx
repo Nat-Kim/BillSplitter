@@ -1,4 +1,5 @@
 import { Icon } from '../components/Icon';
+import { SUPPORT_URL } from '../lib/support';
 import { TopBar } from '../components/TopBar';
 import { HOME_HREF, SPLIT_HREF } from '../useRoute';
 
@@ -17,7 +18,7 @@ export function Privacy() {
       />
       <main className="prose">
         <h1>Privacy</h1>
-        <p className="prose__updated">Last updated December 7, 2026</p>
+        <p className="prose__updated">Last updated December 8, 2026</p>
 
         <p>
           DivvyIt splits a restaurant bill. There's no account or sign-up, and we don't have a database of bills or
@@ -68,6 +69,21 @@ export function Privacy() {
           country, browser and type of device. It doesn't use cookies, and we see totals, not individual people. Your
           bill's items, prices and names are never included.
         </p>
+
+        {SUPPORT_URL && (
+          <>
+            <h2>Buying me a coffee</h2>
+            <p>
+              The "Buy me a coffee" link is optional and opens a payment page run by{' '}
+              <a href="https://stripe.com/privacy" target="_blank" rel="noreferrer">
+                Stripe
+              </a>
+              . You enter your card details on Stripe's page, not in DivvyIt, and we never see your full card number.
+              Stripe shares with us what it shares with any seller, such as the amount, your name and email address. It
+              isn't a charitable donation, so there's no tax receipt.
+            </p>
+          </>
+        )}
 
         <h2>Changes</h2>
         <p>If what we collect changes, we'll update this page and the date at the top.</p>

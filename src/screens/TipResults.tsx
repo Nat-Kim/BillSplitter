@@ -8,6 +8,7 @@ import { useIsWide } from '../components/useIsWide';
 import { Paper, plain, ReceiptLine, Rule } from '../components/Receipt';
 import { formatCents, MAX_BILL_CENTS, type ItemShare, type PersonShare, type SplitResult } from '../lib/money';
 import { canWebShare, copyText, webShare } from '../lib/share';
+import { SUPPORT_URL } from '../lib/support';
 import type { BillDraft, DraftAction, DraftPerson, DraftSummary, TipFields } from '../state/billDraft';
 import { computeResults, personSlipText, summaryText, TIP_PRESETS } from '../state/results';
 
@@ -327,6 +328,14 @@ export function TipResults({ draft, summary, dispatch, onBack, onNewBill }: Prop
               <pre className="summary-preview" aria-label="Summary text">
                 {text}
               </pre>
+            )}
+            {SUPPORT_URL && (
+              <p className="support-note">
+                Saved you some math?{' '}
+                <a className="support-note__link" href={SUPPORT_URL} target="_blank" rel="noreferrer">
+                  Buy me a coffee
+                </a>
+              </p>
             )}
           </div>
         </main>

@@ -3,6 +3,7 @@ import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
 import { TopBar } from '../components/TopBar';
 import { formatCents } from '../lib/money';
+import { SUPPORT_URL } from '../lib/support';
 import { SAMPLE_ITEMS, SAMPLE_PEOPLE, sampleSplit } from '../state/sample';
 import { loadDraft } from '../state/storage';
 import { PRIVACY_HREF, SPLIT_HREF } from '../useRoute';
@@ -251,6 +252,11 @@ export function Landing() {
         <a className="lfooter__link" href={PRIVACY_HREF}>
           Privacy
         </a>
+        {SUPPORT_URL && (
+          <a className="lfooter__link" href={SUPPORT_URL} target="_blank" rel="noreferrer">
+            Buy me a coffee
+          </a>
+        )}
       </footer>
     </div>
   );

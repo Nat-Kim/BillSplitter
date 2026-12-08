@@ -1641,6 +1641,24 @@ button.line:active {
   margin: 0;
 }
 
+.support-note {
+  margin: 8px 0 0;
+  font-size: 14px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.support-note__link {
+  display: inline-grid;
+  place-items: center;
+  min-height: var(--tap);
+  padding: 0 4px;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .summary-preview {
   margin: 0;
   padding: 12px;
