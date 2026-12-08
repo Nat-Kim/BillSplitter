@@ -74,6 +74,7 @@ Icon: a paper receipt torn into two halves on DivvyIt green (`public/favicon.svg
 - "← Edit bill" link, title "Who's splitting?".
 - `PEOPLE` section: name input + **Add** (Enter adds and keeps the keyboard up), then person chips: stamp, name, and running subtotal once above $0. Tap a chip → inline editor (rename / remove / cancel).
 - "Just split evenly" switch.
+- **Empty state (no people yet):** a muted hint under the name field ("Start with your name, then add everyone else at the table."; with one person: "Now add who else is at the table."), a note in `WHO HAD WHAT` ("Once people are added, tap each item to pick who had it."), no "3 of 5" count, and no NEEDS SOMEONE flags — on the desktop receipt either. Items only become problems once there's someone to assign.
 - `WHO HAD WHAT` with "3 of 5" on the right. One tappable row per item: stamps (overlapping) + item name + leaders + price, with names ("Alice & Bob", "Everyone") underneath. Unassigned rows print **NEEDS SOMEONE** in thermal red with a dashed "?" stamp. The selected row gets the green wash.
 - **Assign tray** in the register (dark), when an item is selected: "Who had *Burger*? $15.00 ✕", chips (Everyone + one per person; selected chips fill with the person's register-palette color and show a check), "Split 2 ways · $7.50 each" and **Next item →** / **Done**. Opens itself on the first unassigned item once you leave the name field. Esc closes it.
 - `BEFORE TIP` section (each person's total with tax & extras) once complete.

@@ -52,6 +52,8 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
 
   const selected = !splitEvenly ? assign.lines.find((l) => l.id === selectedId) ?? null : null;
   const canAssign = people.length > 0 && !splitEvenly;
+  /** No one to assign yet: show the items calmly instead of flagging every one as a problem. */
+  const waitingForPeople = people.length === 0 && !splitEvenly;
 
   // When they're done adding names (leave the name field with 2+ people), open the
   // tray on the first item that needs someone. Only once, and never while typing.
@@ -258,6 +260,13 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
                 <Icon name="alert" size={14} /> {nameError}
               </p>
             )}
+            {!nameError && people.length < 2 && (
+              <p className="card__note">
+                {people.length === 0
+                  ? 'Start with your name, then add everyone else at the table.'
+                  : 'Now add who else is at the table.'}
+              </p>
+            )}
 
             {people.length > 0 && (
               <ul className="person-chips" aria-label="People at the table">
@@ -352,12 +361,15 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
               <h2 id="assign-heading" className="card__title">
                 Who had what
               </h2>
-              {!splitEvenly && assign.lines.length > 0 && (
+              {canAssign && assign.lines.length > 0 && (
                 <span className={`card__meta ${assign.unassignedCount ? 'is-warn' : 'is-ok'}`}>
                   {assignedCount} of {assign.lines.length} assigned
                 </span>
               )}
             </div>
+            {waitingForPeople && assign.lines.length > 0 && (
+              <p className="card__note">Once people are added, tap each item to pick who had it.</p>
+            )}
             {assign.lines.length === 0 ? (
               <p className="card__note">No items yet. Go back and add some.</p>
             ) : (
@@ -370,6 +382,7 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
                       everyone={people.length > 1 && line.assignedTo.length === people.length}
                       selected={selected?.id === line.id}
                       interactive={canAssign}
+                      waiting={waitingForPeople}
                       onSelect={() => (selected?.id === line.id ? setSelectedId(null) : openTray(line.id))}
                     />
                     {wide && selected?.id === line.id && tray}
@@ -434,9 +447,12 @@ function LineRow(props: {
   everyone: boolean;
   selected: boolean;
   interactive: boolean;
+  /** No people yet: don't flag the item as a problem. */
+  waiting: boolean;
   onSelect: () => void;
 }) {
-  const { line, people, everyone, selected, interactive, onSelect } = props;
+  const { line, people, everyone, selected, interactive, waiting, onSelect } = props;
+  const flagged = line.needsSomeone && !waiting;
   const who = everyone ? 'Everyone' : joinNames(people.map((p) => p.name));
   const body = (
     <>
@@ -446,7 +462,7 @@ function LineRow(props: {
         <span className="line__price">{formatCents(line.cents)}</span>
       </span>
       <span className="line__who">
-        {line.needsSomeone ? (
+        {waiting ? null : flagged ? (
           <span className="line__flag">
             <Icon name="alert" size={14} /> Needs someone
           </span>
@@ -462,7 +478,7 @@ function LineRow(props: {
     </>
   );
 
-  const className = `line ${line.needsSomeone ? 'needs-someone' : ''} ${selected ? 'is-selected' : ''}`;
+  const className = `line ${flagged ? 'needs-someone' : ''} ${selected ? 'is-selected' : ''}`;
   if (!interactive) {
     return (
       <div id={`line-${line.id}`} className={className}>

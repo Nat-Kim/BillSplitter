@@ -66,6 +66,8 @@ export function AssignReceipt(props: { draft: BillDraft; summary: DraftSummary; 
   const byId = new Map(draft.people.map((p) => [p.id, p]));
   const shares = new Map((assign.beforeTip?.shares ?? []).map((s) => [s.personId, s.total]));
   const n = draft.people.length;
+  // Before anyone is added, items aren't "missing" anyone yet: print them plainly.
+  const flagMissing = !draft.splitEvenly && n > 0;
 
   return (
     <Paper label="Live receipt" tilt={TILT}>
@@ -74,7 +76,7 @@ export function AssignReceipt(props: { draft: BillDraft; summary: DraftSummary; 
       <div className="rgroup">
         {assign.lines.map((line) => {
           const people = line.assignedTo.map((id) => byId.get(id)).filter((p) => p !== undefined);
-          const lead = draft.splitEvenly ? undefined : line.needsSomeone ? (
+          const lead = draft.splitEvenly || n === 0 ? undefined : line.needsSomeone ? (
             <span className="stamp-missing" aria-hidden="true">
               ?
             </span>
@@ -84,9 +86,9 @@ export function AssignReceipt(props: { draft: BillDraft; summary: DraftSummary; 
             </span>
           );
           return (
-            <div key={line.id} className={line.needsSomeone && !draft.splitEvenly ? 'is-problem' : ''}>
+            <div key={line.id} className={line.needsSomeone && flagMissing ? 'is-problem' : ''}>
               <ReceiptLine lead={lead} label={line.label} amount={plain(line.cents)} />
-              {line.needsSomeone && !draft.splitEvenly && <p className="rline__problem">** Needs someone **</p>}
+              {line.needsSomeone && flagMissing && <p className="rline__problem">** Needs someone **</p>}
             </div>
           );
         })}
