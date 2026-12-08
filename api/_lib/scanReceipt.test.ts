@@ -58,9 +58,10 @@ describe('handleScan', () => {
   it('sends the image to Claude with the expected settings', async () => {
     const { fake } = await scan(request(upload));
     const params = fake.mock.calls[0]![0];
-    expect(params.model).toBe('claude-opus-5-5');
+    expect(params.model).toBe('claude-haiku-5-5');
+    expect(params.output_config?.effort).toBe('low');
     expect(params.output_config?.format?.type).toBe('json_schema');
-    expect(params.fallbacks).toBe('default');
+    expect(params.fallbacks).toBeUndefined(); // Haiku 5.5 has no server-side fallback
     const content = params.messages[0]!.content as Anthropic.Beta.BetaContentBlockParam[];
     expect(content[0]).toEqual({
       type: 'image',

@@ -4,7 +4,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type { ScanResult } from '../../src/state/scan.js';
 
-export const MODEL = 'claude-opus-5-5';
+export const MODEL = 'claude-haiku-5-5';
 /** ~1.5 MB of image after base64. The client shrinks photos to ~200–500 KB first. */
 export const MAX_IMAGE_BASE64_CHARS = 2_000_000;
 const MEDIA_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
@@ -122,9 +122,8 @@ export async function handleScan(request: Request, deps: ScanDeps): Promise<Resp
     message = await createMessage({
       model: MODEL,
       max_tokens: 16000,
-      // If the model ever declines, the API retries on a suitable fallback model in the same call.
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
+      // No `fallbacks`: Haiku 5.5 has no server-side fallback. A decline comes back as
+      // stop_reason 'refusal' and is reported as 'unreadable' below.
       output_config: { effort: 'low', format: { type: 'json_schema', schema: SCAN_SCHEMA } },
       system: SYSTEM_PROMPT,
       messages: [

@@ -50,7 +50,7 @@ Split a restaurant bill fairly: everyone pays for what they had, plus their prop
 - A scan **replaces** the items and charges (tax, service charge, discount, receipt subtotal). People are kept; who-had-what is cleared. The tip choice is kept unless the receipt has a tip written on it (see edge cases). If the bill already has items, it asks first.
 - Afterwards: "Scanned N items. Check them against your receipt.", the total check (✓ or a warning — see CALCULATIONS.md Example 6), any warnings, and an **Undo** toast (8 s) that restores the bill as it was.
 - The user always reviews Step 1 before Next; manual entry is the fallback for everything.
-- Cost: about 2¢ per scan (Claude Opus 5.5, low effort). Spending is capped by the prepaid Anthropic credit balance.
+- Cost: well under 0.1¢ per scan (Claude Haiku 5.5, low effort; was ~2¢ on Opus 5.5). Spending is capped by the prepaid Anthropic credit balance.
 
 ## Edge cases
 | Case | Behavior |

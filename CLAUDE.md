@@ -9,7 +9,7 @@ Read before working: [SPEC.md](SPEC.md) (what), [CALCULATIONS.md](CALCULATIONS.m
 - Plain CSS with custom properties (no UI framework); Inter via `@fontsource-variable/inter`. Light theme only — no dark mode.
 - Vitest for tests (add React Testing Library in Phase 2)
 - State: React state + `localStorage` for the current bill. Analytics: Vercel Web Analytics only (cookie-free; two script tags in `index.html`, no npm package). Nothing else.
-- Receipt scanning: `api/scan.ts` (Vercel Function) → Claude API via `@anthropic-ai/sdk` (server only — never import it from `src/`). Model `claude-opus-5-5`, low effort, structured JSON output. Needs `ANTHROPIC_API_KEY` (Vercel env vars for Preview + Production; `.env.local` locally, git-ignored). Billing is prepaid credit in the Anthropic Console; auto-reload off, so the balance caps spending.
+- Receipt scanning: `api/scan.ts` (Vercel Function) → Claude API via `@anthropic-ai/sdk` (server only — never import it from `src/`). Model `claude-haiku-5-5` (switched from Opus 5.5 on 2026-12-08 to cut cost; no server-side fallback on Haiku), low effort, structured JSON output. Needs `ANTHROPIC_API_KEY` (Vercel env vars for Preview + Production; `.env.local` locally, git-ignored). Billing is prepaid credit in the Anthropic Console; auto-reload off, so the balance caps spending.
 
 ## Rules
 - **All money is integer cents (`number`, always an integer).** Never store or compute money as floats. Convert to/from `"12.34"` strings only at the input/display edge.
