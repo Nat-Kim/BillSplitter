@@ -42,6 +42,8 @@ Each phase ends with passing tests and something you can try. Don't start a phas
   - ~~Decide whether a tip written on the receipt should pre-fill Step 3~~ Done 2026-12-03: it pre-fills as a custom $ tip.
 
 ## Phase 7 — Polish
-- Accessibility pass (screen reader labels, focus order, contrast check).
+- ~~Accessibility pass (screen reader labels, focus order, contrast check).~~ Done 2026-12-08: every screen reviewed; focus moves to the new heading on page/step change, assign tray and name editor manage focus, tip presets are a real radio group, per-page titles, contrast ≥ 4.5:1 for text and ≥ 3:1 for field outlines. Not yet tried with a real screen reader.
+- ~~Lighthouse ≥ 95~~ Done 2026-12-08 (mobile): landing 98 / 100 / 100 / 100; calculator (`#/split`) performance 95.
 - Micro-interactions, empty states, haptics where supported.
-- Uneven item splits, per-person "paid" checkoffs, Lighthouse ≥ 95.
+- Uneven item splits, per-person "paid" checkoffs.
+  - Uneven splits — not started. Before building: SPEC.md still lists them as out of scope for v1 (move them into scope), and decide how people enter them (shares like "3 slices vs 1", percentages, or dollar amounts). `allocate()` already splits by weights, so the math needs a new worked example + test, not a new rule.
