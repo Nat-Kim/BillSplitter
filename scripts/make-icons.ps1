@@ -32,10 +32,27 @@ function Icon-Html([double]$scale, [string]$bg) {
          "<img src='$svg' style='width:$pct%;height:$pct%'></body></html>"
 }
 
-# Full-bleed square with green behind the rounded corners: iOS and Android round it themselves.
-Render-Page (Icon-Html 1.0 '#1F7A4D') 180 180 (Join-Path $public 'apple-touch-icon.png')
-Render-Page (Icon-Html 1.0 'transparent') 192 192 (Join-Path $public 'icon-192.png') -Transparent
+# Headless Edge has a minimum window size (~500px): smaller windows render the page larger and the
+# screenshot keeps only its top-left corner. So small icons are rendered at 512 and scaled down.
+Add-Type -AssemblyName System.Drawing
+function Resize-Png([string]$src, [int]$size, [string]$out) {
+  $img = [Drawing.Image]::FromFile($src)
+  $bmp = New-Object Drawing.Bitmap $size, $size, ([Drawing.Imaging.PixelFormat]::Format32bppArgb)
+  $g = [Drawing.Graphics]::FromImage($bmp)
+  $g.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+  $g.PixelOffsetMode = [Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+  $g.DrawImage($img, 0, 0, $size, $size)
+  $g.Dispose(); $img.Dispose()
+  $bmp.Save($out, [Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
+  Write-Host "wrote $(Split-Path $out -Leaf) ($size x $size)"
+}
+
+# Full-bleed square with green behind the rounded corners: iOS rounds it itself.
+$appleBig = Join-Path $work 'apple-512.png'
+Render-Page (Icon-Html 1.0 '#1F7A4D') 512 512 $appleBig
+Resize-Png $appleBig 180 (Join-Path $public 'apple-touch-icon.png')
 Render-Page (Icon-Html 1.0 'transparent') 512 512 (Join-Path $public 'icon-512.png') -Transparent
+Resize-Png (Join-Path $public 'icon-512.png') 192 (Join-Path $public 'icon-192.png')
 # Maskable: Android may crop to a circle, so keep the receipt within the middle 80%.
 Render-Page (Icon-Html 0.82 '#1F7A4D') 512 512 (Join-Path $public 'icon-maskable-512.png')
 
