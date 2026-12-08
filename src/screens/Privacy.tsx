@@ -17,7 +17,7 @@ export function Privacy() {
         }
       />
       <main className="prose">
-        <h1>Privacy</h1>
+        <h1 tabIndex={-1}>Privacy</h1>
         <p className="prose__updated">Last updated December 8, 2026</p>
 
         <p>
@@ -46,7 +46,7 @@ export function Privacy() {
           <li>
             Anthropic processes the photo under its own terms and{' '}
             <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noreferrer">
-              privacy policy
+              privacy policy<span className="sr-only"> (opens in a new tab)</span>
             </a>
             .
           </li>
@@ -57,7 +57,7 @@ export function Privacy() {
         <p>
           DivvyIt is hosted by{' '}
           <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noreferrer">
-            Vercel
+            Vercel<span className="sr-only"> (opens in a new tab)</span>
           </a>
           . Like any website, its servers receive basic request information such as your IP address and browser type.
           We use the IP address to limit how many scans one network can make in a minute, to prevent abuse.
@@ -76,7 +76,7 @@ export function Privacy() {
             <p>
               The "Buy me a coffee" link is optional and opens a payment page run by{' '}
               <a href="https://stripe.com/privacy" target="_blank" rel="noreferrer">
-                Stripe
+                Stripe<span className="sr-only"> (opens in a new tab)</span>
               </a>
               . You enter your card details on Stripe's page, not in DivvyIt, and we never see your full card number.
               Stripe shares with us what it shares with any seller, such as the amount, your name and email address. It

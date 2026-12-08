@@ -258,8 +258,8 @@ p {
     linear-gradient(#000 0 0) bottom / 100% 50% no-repeat;
 }
 
-/* Headings get focus (tabIndex -1) when the step changes; they aren't controls, so no ring. */
-.screen__title:focus {
+/* Page headings get focus (tabIndex -1) when the page or step changes; they aren't controls, so no ring. */
+h1[tabindex='-1']:focus {
   outline: none;
 }
 
@@ -2374,7 +2374,7 @@ a.btn {
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--primary);
+  color: #17643d; /* a shade darker than --primary: small text on linen needs >= 4.5:1 */
 }
 
 /* ---------- Hero ---------- */

@@ -12,8 +12,23 @@ import { canContinue, type Step } from './state/billDraft';
 import { useBillDraft } from './state/useBillDraft';
 import { HOME_HREF, useRoute } from './useRoute';
 
+const HOME_TITLE = 'DivvyIt — split the bill to the cent'; // same as index.html
+const STEP_NAMES = ['Bill', 'People', 'Tip'] as const;
+
 export function App() {
   const route = useRoute();
+
+  // Each page gets its own tab title, and when you move between pages focus goes to the new
+  // page's heading, so screen readers announce where you are (not on first load).
+  const shownRoute = useRef(route);
+  useEffect(() => {
+    if (route === 'home') document.title = HOME_TITLE;
+    if (route === 'privacy') document.title = 'Privacy — DivvyIt';
+    if (shownRoute.current === route) return;
+    shownRoute.current = route;
+    document.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+  }, [route]);
+
   if (route === 'split') return <Calculator />;
   if (route === 'privacy') return <Privacy />;
   return <Landing />;
@@ -28,6 +43,10 @@ function Calculator() {
 
   // When the step changes, move focus to the new screen's heading so screen readers announce it
   // (the button that was tapped is gone). Not on first load: focus stays where the browser put it.
+  useEffect(() => {
+    document.title = `${STEP_NAMES[step - 1]} (step ${step} of 3) — DivvyIt`;
+  }, [step]);
+
   const shownStep = useRef(step);
   useEffect(() => {
     if (shownStep.current === step) return;
