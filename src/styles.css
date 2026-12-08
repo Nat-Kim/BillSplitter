@@ -27,7 +27,7 @@
   --toast-accent: #7ee0ae; /* on the dark toast */
   /* Person colors (stamps, avatars, chips). White text on these stays >= 4.5:1. */
   --pc0: #1f7a4d; --pc1: #2563eb; --pc2: #b45309; --pc3: #9333ea;
-  --pc4: #db2777; --pc5: #0e7490; --pc6: #b91c1c; --pc7: #4d7c0f;
+  --pc4: #be185d; --pc5: #0e7490; --pc6: #b91c1c; --pc7: #4d7c0f;
   --on-pc: #ffffff;
 
   --font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -55,7 +55,7 @@
   --border: #d6d2c5;
   --rule: #a9ada3;
   --pc0: #1f7a4d; --pc1: #2563eb; --pc2: #b45309; --pc3: #9333ea;
-  --pc4: #db2777; --pc5: #0e7490; --pc6: #b91c1c; --pc7: #4d7c0f;
+  --pc4: #be185d; --pc5: #0e7490; --pc6: #b91c1c; --pc7: #4d7c0f;
   --on-pc: #ffffff;
   color-scheme: light;
 }
@@ -74,7 +74,7 @@
     --border: #d6d2c5;
     --rule: #a9ada3;
     --pc0: #1f7a4d; --pc1: #2563eb; --pc2: #b45309; --pc3: #9333ea;
-    --pc4: #db2777; --pc5: #0e7490; --pc6: #b91c1c; --pc7: #4d7c0f;
+    --pc4: #be185d; --pc5: #0e7490; --pc6: #b91c1c; --pc7: #4d7c0f;
     --on-pc: #ffffff;
     color-scheme: light;
   }
@@ -862,7 +862,7 @@ p {
   place-items: center;
   flex: none;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--pc, var(--text-muted)) 16%, var(--surface));
+  background: color-mix(in srgb, var(--pc, var(--text-muted)) 8%, var(--surface)); /* light tint keeps initials >= 4.5:1 */
   color: var(--pc, var(--text-muted));
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -1029,7 +1029,7 @@ p {
   width: 52px;
   height: 32px;
   border-radius: 999px;
-  background: var(--border);
+  background: var(--field-line); /* off state must be visible: >= 3:1 on paper */
   transition: background-color 150ms;
 }
 

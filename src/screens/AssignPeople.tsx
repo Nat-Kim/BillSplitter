@@ -44,6 +44,10 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [removed, setRemoved] = useState<RemovedPerson | null>(null);
   const autoSelected = useRef(false);
+  /** Where to put focus once the tray for the newly selected item has rendered. */
+  const trayFocus = useRef<'first-chip' | 'next-button' | null>(null);
+  const lastSelected = useRef<string | null>(null);
+  const lastEditing = useRef<string | null>(null);
   const wide = useIsWide();
 
   const selected = !splitEvenly ? assign.lines.find((l) => l.id === selectedId) ?? null : null;
@@ -59,13 +63,46 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
     setSelectedId(first.id);
   };
 
-  // Keep the selected item visible above the tray.
+  // Keep the selected item visible above the tray, and manage focus for keyboard and
+  // screen-reader users: the tray sits at the bottom of the page on phones, far from the row.
   useEffect(() => {
-    if (!selectedId) return;
-    document
-      .getElementById(`line-${selectedId}`)
-      ?.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    if (selectedId) {
+      lastSelected.current = selectedId;
+      document
+        .getElementById(`line-${selectedId}`)
+        ?.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      const target = trayFocus.current;
+      trayFocus.current = null;
+      if (target) {
+        const selector = target === 'first-chip' ? '.tray .chip' : '.tray__foot .btn';
+        document.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
+      }
+      return;
+    }
+    // The tray closed. If focus was inside it, it's now lost: put it back on the item's row.
+    const last = lastSelected.current;
+    lastSelected.current = null;
+    if (last && focusIsLost()) document.getElementById(`line-${last}`)?.focus();
   }, [selectedId]);
+
+  // Same for the name editor: when it closes, go back to the person's chip (or the name field if
+  // they were removed).
+  const editingId = editing?.id ?? null;
+  useEffect(() => {
+    if (editingId) {
+      lastEditing.current = editingId;
+      return;
+    }
+    const last = lastEditing.current;
+    lastEditing.current = null;
+    if (last && focusIsLost()) (document.getElementById(`person-${last}`) ?? nameInput.current)?.focus();
+  }, [editingId]);
+
+  /** Opens the tray on an item because the user asked to, and moves focus into it. */
+  const openTray = (id: string) => {
+    trayFocus.current = 'first-chip';
+    setSelectedId(id);
+  };
 
   // Escape closes the tray or the name editor.
   useEffect(() => {
@@ -112,6 +149,8 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
   const goToNextItem = () => {
     const i = assign.lines.findIndex((l) => l.id === selectedId);
     const next = assign.lines[i + 1];
+    // On desktop the tray moves to the next row (a new element), so focus has to follow it.
+    if (next) trayFocus.current = 'next-button';
     setSelectedId(next ? next.id : null);
   };
 
@@ -119,7 +158,7 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
     if (assign.canContinue) return onNext();
     if (people.length < 2) return nameInput.current?.focus();
     const first = assign.lines.find((l) => l.needsSomeone);
-    if (first) setSelectedId(first.id);
+    if (first) openTray(first.id);
     else onBack(); // the bill itself has a problem
   };
 
@@ -190,7 +229,9 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
                 className="field"
                 type="text"
                 value={newName}
-                placeholder={people.length === 0 ? 'Your name' : 'Add a name'}
+                placeholder={
+                  people.length >= MAX_PEOPLE ? `Up to ${MAX_PEOPLE} people` : people.length === 0 ? 'Your name' : 'Add a name'
+                }
                 aria-label="Person's name"
                 aria-invalid={!!nameError || undefined}
                 aria-describedby={nameError ? 'name-error' : undefined}
@@ -224,6 +265,7 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
                   <li key={p.id}>
                     <button
                       type="button"
+                      id={`person-${p.id}`}
                       className={`person-chip ${editing?.id === p.id ? 'is-editing' : ''}`}
                       aria-label={`${p.name}, ${formatCents(assign.subtotals[p.id] ?? 0)}. Edit`}
                       aria-expanded={editing?.id === p.id}
@@ -258,6 +300,7 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
                     autoFocus
                     enterKeyHint="done"
                     aria-invalid={!!editing.error || undefined}
+                    aria-describedby={editing.error ? 'edit-name-error' : undefined}
                     onChange={(e) => setEditing({ ...editing, name: e.target.value, error: null })}
                   />
                   <button type="submit" className="btn btn--primary btn--compact">
@@ -265,7 +308,7 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
                   </button>
                 </div>
                 {editing.error && (
-                  <p className="field-error" role="alert">
+                  <p id="edit-name-error" className="field-error" role="alert">
                     <Icon name="alert" size={14} /> {editing.error}
                   </p>
                 )}
@@ -327,7 +370,7 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
                       everyone={people.length > 1 && line.assignedTo.length === people.length}
                       selected={selected?.id === line.id}
                       interactive={canAssign}
-                      onSelect={() => setSelectedId(selected?.id === line.id ? null : line.id)}
+                      onSelect={() => (selected?.id === line.id ? setSelectedId(null) : openTray(line.id))}
                     />
                     {wide && selected?.id === line.id && tray}
                   </li>
@@ -459,7 +502,8 @@ function AssignTray(props: {
   return (
     <div className="tray" role="group" aria-labelledby={titleId}>
       <div className="tray__head">
-        <p id={titleId} className="tray__title">
+        {/* Live, so "Next item" announces the new item. */}
+        <p id={titleId} className="tray__title" aria-live="polite">
           Who had <strong>{line.label}</strong>?
         </p>
         <span className="tray__price">{formatCents(line.cents)}</span>
@@ -518,6 +562,11 @@ function AssignTray(props: {
       </div>
     </div>
   );
+}
+
+/** True when the focused element was just removed from the page (focus falls back to <body>). */
+function focusIsLost(): boolean {
+  return !document.activeElement || document.activeElement === document.body;
 }
 
 /** "Ana", "Ana & Bo", "Ana, Bo & Cy". */
