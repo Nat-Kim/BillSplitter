@@ -20,6 +20,7 @@
   --danger: #b42318;
   --border: #d9d5c8;
   --rule: #a9ada3;
+  --field-line: #80847a; /* input outlines: >= 3:1 on paper and on the white panel (WCAG 1.4.11) */
   --paper: #f7f4ec;
   --paper-shadow: drop-shadow(0 2px 2px rgb(40 35 20 / 0.1)) drop-shadow(0 14px 22px rgb(40 35 20 / 0.16));
   --panel-shadow: 0 1px 2px rgb(40 35 20 / 0.06), 0 8px 24px rgb(40 35 20 / 0.07);
@@ -257,6 +258,11 @@ p {
     linear-gradient(#000 0 0) bottom / 100% 50% no-repeat;
 }
 
+/* Headings get focus (tabIndex -1) when the step changes; they aren't controls, so no ring. */
+.screen__title:focus {
+  outline: none;
+}
+
 .screen__title {
   font-size: 28px;
   line-height: 1.15;
@@ -314,7 +320,7 @@ p {
   height: var(--tap);
   padding: 0 8px;
   border: 0;
-  border-bottom: 1.5px dotted var(--rule);
+  border-bottom: 1.5px dotted var(--field-line);
   border-radius: 6px 6px 0 0;
   background: transparent;
   font-family: var(--mono);
@@ -324,8 +330,7 @@ p {
 
 .field::placeholder,
 .money input::placeholder {
-  color: var(--text-muted);
-  opacity: 0.75;
+  color: var(--text-muted); /* full strength: 5:1, readable even on the focus wash */
 }
 
 .field:focus,
@@ -423,7 +428,7 @@ p {
 
 .item-row.is-add .item-row__name {
   padding-left: 36px;
-  border: 1.5px dashed var(--rule);
+  border: 1.5px dashed var(--field-line);
   border-radius: 8px;
   background: transparent;
 }
@@ -620,13 +625,14 @@ p {
   margin-top: 1px;
 }
 
+/* Checks only appear on light surfaces; text is a shade darker than the token so it stays >= 4.5:1 on its tint. */
 .check--ok {
-  color: var(--primary);
+  color: #17643d;
   background: color-mix(in srgb, var(--primary) 12%, transparent);
 }
 
 .check--warn {
-  color: var(--warning);
+  color: #92400e;
   background: color-mix(in srgb, var(--warning) 12%, transparent);
 }
 
@@ -2077,7 +2083,7 @@ button.line:active {
   .field,
   .money input {
     padding: 0 14px;
-    border: 1.5px solid transparent;
+    border: 1.5px solid var(--field-line);
     border-radius: var(--radius-field);
     background: var(--field);
     font-family: var(--font);

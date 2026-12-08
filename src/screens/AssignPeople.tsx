@@ -172,7 +172,7 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
           <button type="button" className="text-btn text-btn--muted back-link" onClick={onBack}>
             <Icon name="arrowLeft" size={18} /> Edit bill
           </button>
-          <h1 className="screen__title">Who's splitting?</h1>
+          <h1 className="screen__title" tabIndex={-1}>Who's splitting?</h1>
           <p className="screen__lede">Add everyone at the table, then tap an item and pick who had it.</p>
 
           {/* ---- People ---- */}

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Icon } from './components/Icon';
 import { StepIndicator } from './components/StepIndicator';
 import { TopBar } from './components/TopBar';
@@ -25,6 +25,15 @@ function Calculator() {
 
   // Never show a step whose prerequisites aren't met (e.g. after a reload or edit).
   const step: Step = draft.step >= 2 && !canContinue(summary) ? 1 : draft.step === 3 && !assign.canContinue ? 2 : draft.step;
+
+  // When the step changes, move focus to the new screen's heading so screen readers announce it
+  // (the button that was tapped is gone). Not on first load: focus stays where the browser put it.
+  const shownStep = useRef(step);
+  useEffect(() => {
+    if (shownStep.current === step) return;
+    shownStep.current = step;
+    document.querySelector<HTMLElement>('.screen__title')?.focus({ preventScroll: true });
+  }, [step]);
 
   const go = (s: Step) => {
     dispatch({ type: 'setStep', step: s });

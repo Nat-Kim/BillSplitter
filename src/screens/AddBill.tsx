@@ -183,7 +183,7 @@ export function AddBill({ draft, summary, dispatch, onNext }: Props) {
       <div className="layout">
         <main className="screen sheet">
           <ReceiptHeader meta={`Bill · ${printedAt}`} />
-          <h1 className="screen__title screen__title--wide">What's on the bill?</h1>
+          <h1 className="screen__title screen__title--wide" tabIndex={-1}>What's on the bill?</h1>
 
           <ScanReceipt hasItems={itemCount > 0} onScanned={onScanned} />
           {scanNotice && <ScanNotice {...scanNotice} onDismiss={() => setScanNotice(null)} />}
@@ -337,7 +337,10 @@ export function AddBill({ draft, summary, dispatch, onNext }: Props) {
               showError={shows('charge-receiptSubtotal')}
               onBlur={() => touch('charge-receiptSubtotal')}
             />
-            <ReceiptCheck difference={summary.receiptDifference} hasItems={summary.hasPricedItem} />
+            {/* Always rendered, so screen readers announce the check when it appears or changes. */}
+            <div aria-live="polite">
+              <ReceiptCheck difference={summary.receiptDifference} hasItems={summary.hasPricedItem} />
+            </div>
           </section>
 
           {(itemCount > 0 || draft.tax || draft.serviceCharge || draft.discount || draft.receiptSubtotal) && (

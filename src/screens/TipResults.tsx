@@ -127,7 +127,7 @@ export function TipResults({ draft, summary, dispatch, onBack, onNewBill }: Prop
           <button type="button" className="text-btn text-btn--muted back-link" onClick={onBack}>
             <Icon name="arrowLeft" size={18} /> Edit people
           </button>
-          <h1 className="screen__title">Here's the split</h1>
+          <h1 className="screen__title" tabIndex={-1}>Here's the split</h1>
 
           {/* ---- Tip ---- */}
           <section className="card" aria-labelledby="tip-heading">

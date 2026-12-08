@@ -37,6 +37,7 @@ Each phase ends with passing tests and something you can try. Don't start a phas
 - **Follow-ups:**
   - Accuracy check on 10–20 varied receipts (only one tested so far); then decide effort level and whether Claude Haiku 5.5 is accurate enough (much cheaper).
   - 2026-12-08: switched Opus 5.5 → Haiku 5.5 (~40× cheaper) to test the cheapest option first on real receipts. If accuracy is poor, try Sonnet 5.5 next, then back to Opus.
+  - 2026-12-08: Haiku 5.5 checked in real use on ~5 receipts — accurate enough; keeping it. Still worth watching hard cases (long or faded receipts, discounts, handwritten tips); if misses show up, try Sonnet 5.5.
   - ~~Vercel Firewall rate-limit rule on `/api/scan`~~ Done 2026-12-03: fixed window, 5 requests / 60 s per IP → 429 (app shows "Too many scans in a row…").
   - ~~Decide whether a tip written on the receipt should pre-fill Step 3~~ Done 2026-12-03: it pre-fills as a custom $ tip.
 
