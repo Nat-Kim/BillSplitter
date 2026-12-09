@@ -765,6 +765,7 @@ h1[tabindex='-1']:focus {
 }
 
 .action-bar__amount {
+  transform-origin: left center; /* the pulse grows from the left edge */
   font-size: 24px;
   line-height: 1.15;
   font-weight: 700;

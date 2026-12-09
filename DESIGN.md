@@ -38,6 +38,7 @@ Thermal red is used for problems printed on paper ("NEEDS SOMEONE"). Green is fo
 - Money inputs use `inputmode="decimal"` so phones show a number pad.
 - Back is always available.
 - Respect `prefers-reduced-motion`; animations ≤ 200ms.
+- Motion is feedback, not decoration (`src/components/motion.ts`): rows and person chips slide in when *added* (never when a screen opens), a stamp lands when someone is assigned, and the register's amount pulses when it changes. A 10ms vibration (Android only) when assigning someone or copying a summary. Don't add more without a reason.
 - WCAG AA contrast in every surface (paper, table, panel, register). Never rely on color alone (stamps show initials; selected chips show a check; problems also show text).
 
 ## Screens

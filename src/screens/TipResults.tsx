@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type Dispatch, type KeyboardEvent, type ReactNode } from 'react';
-import { ActionBar, PanelFooter } from '../components/ActionBar';
+import { ActionBar, BarAmount, PanelFooter } from '../components/ActionBar';
 import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
+import { haptic } from '../components/motion';
 import { MoneyInput } from '../components/MoneyInput';
 import { PercentInput } from '../components/PercentInput';
 import { useIsWide } from '../components/useIsWide';
@@ -69,12 +70,14 @@ export function TipResults({ draft, summary, dispatch, onBack, onNewBill }: Prop
 
   const copy = async () => {
     const ok = await copyText(text);
+    if (ok) haptic();
     setCopyState(ok ? 'copied' : 'failed');
     if (!ok) setShowPreview(true); // let them copy it by hand
   };
 
   const copySlip = async (index: number, personId: string) => {
     const ok = await copyText(personSlipText(draft, r, index));
+    if (ok) haptic();
     setSlipCopy({ personId, ok });
   };
 
@@ -106,7 +109,7 @@ export function TipResults({ draft, summary, dispatch, onBack, onNewBill }: Prop
     <>
       <div className="action-bar__sum">
         <span className="action-bar__label">Bill total</span>
-        <span className="action-bar__amount">{formatCents(result.total)}</span>
+        <BarAmount cents={result.total} />
       </div>
       {shareable ? (
         <button type="button" className="btn btn--primary" onClick={share}>

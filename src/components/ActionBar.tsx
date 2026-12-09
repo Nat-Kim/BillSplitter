@@ -1,4 +1,16 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { formatCents } from '../lib/money';
+import { usePulse } from './motion';
+
+/** The big amount in the bar; pulses when it changes so you notice it moved. */
+export function BarAmount({ cents }: { cents: number }) {
+  const ref = usePulse<HTMLSpanElement>(cents);
+  return (
+    <span ref={ref} className="action-bar__amount">
+      {formatCents(cents)}
+    </span>
+  );
+}
 
 /** Desktop: the same actions as the bottom bar, at the end of the panel. */
 export function PanelFooter({ children }: { children: ReactNode }) {

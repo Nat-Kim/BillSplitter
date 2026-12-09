@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState, type Dispatch, type FormEvent } from 'react';
-import { ActionBar, PanelFooter } from '../components/ActionBar';
+import { ActionBar, BarAmount, PanelFooter } from '../components/ActionBar';
 import { Avatar, AvatarStack } from '../components/Avatar';
 import { Icon } from '../components/Icon';
+import { haptic, prefersReducedMotion, STAMP_IN, useEnterAnimation } from '../components/motion';
 import { AssignReceipt } from '../components/LiveReceipt';
 import { Toast } from '../components/Toast';
 import { useIsWide } from '../components/useIsWide';
@@ -31,8 +32,6 @@ interface RemovedPerson {
   itemIds: string[];
 }
 
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext }: Props) {
   const { people, splitEvenly } = draft;
   const byId = new Map(people.map((p) => [p.id, p]));
@@ -49,6 +48,8 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
   const lastSelected = useRef<string | null>(null);
   const lastEditing = useRef<string | null>(null);
   const wide = useIsWide();
+  const enterChip = useEnterAnimation();
+  const stampIn = useEnterAnimation(STAMP_IN, 200);
 
   const selected = !splitEvenly ? assign.lines.find((l) => l.id === selectedId) ?? null : null;
   const canAssign = people.length > 0 && !splitEvenly;
@@ -172,8 +173,14 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
       <AssignTray
         line={selected}
         people={people}
-        onToggle={(personId) => dispatch({ type: 'toggleAssignee', itemId: selected.id, personId })}
-        onEveryone={(on) => dispatch({ type: 'setEveryone', itemId: selected.id, on })}
+        onToggle={(personId) => {
+          haptic();
+          dispatch({ type: 'toggleAssignee', itemId: selected.id, personId });
+        }}
+        onEveryone={(on) => {
+          haptic();
+          dispatch({ type: 'setEveryone', itemId: selected.id, on });
+        }}
         onNext={goToNextItem}
         onClose={() => setSelectedId(null)}
         isLast={isLast}
@@ -186,7 +193,7 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
         {assign.beforeTip ? (
           <>
             <span className="action-bar__label">Before tip</span>
-            <span className="action-bar__amount">{formatCents(assign.beforeTip.total)}</span>
+            <BarAmount cents={assign.beforeTip.total} />
           </>
         ) : (
           <>
@@ -271,7 +278,7 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
             {people.length > 0 && (
               <ul className="person-chips" aria-label="People at the table">
                 {people.map((p) => (
-                  <li key={p.id}>
+                  <li key={p.id} ref={enterChip}>
                     <button
                       type="button"
                       id={`person-${p.id}`}
@@ -383,6 +390,7 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
                       selected={selected?.id === line.id}
                       interactive={canAssign}
                       waiting={waitingForPeople}
+                      stampIn={stampIn}
                       onSelect={() => (selected?.id === line.id ? setSelectedId(null) : openTray(line.id))}
                     />
                     {wide && selected?.id === line.id && tray}
@@ -449,9 +457,11 @@ function LineRow(props: {
   interactive: boolean;
   /** No people yet: don't flag the item as a problem. */
   waiting: boolean;
+  /** Animates a stamp when someone is assigned. */
+  stampIn: (el: HTMLSpanElement | null) => void;
   onSelect: () => void;
 }) {
-  const { line, people, everyone, selected, interactive, waiting, onSelect } = props;
+  const { line, people, everyone, selected, interactive, waiting, stampIn, onSelect } = props;
   const flagged = line.needsSomeone && !waiting;
   const who = everyone ? 'Everyone' : joinNames(people.map((p) => p.name));
   const body = (
@@ -468,7 +478,7 @@ function LineRow(props: {
           </span>
         ) : people.length > 0 ? (
           <>
-            <AvatarStack people={people} />
+            <AvatarStack people={people} avatarRef={stampIn} />
             <span className="line__names">{who}</span>
           </>
         ) : (

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type Dispatch, type KeyboardEvent, type ReactNode } from 'react';
-import { ActionBar, PanelFooter } from '../components/ActionBar';
+import { ActionBar, BarAmount, PanelFooter } from '../components/ActionBar';
+import { useEnterAnimation } from '../components/motion';
 import { Icon } from '../components/Icon';
 import { BillReceipt } from '../components/LiveReceipt';
 import { ReceiptHeader, usePrintedAt } from '../components/Receipt';
@@ -47,6 +48,7 @@ export function AddBill({ draft, summary, dispatch, onNext }: Props) {
   } | null>(null);
   const printedAt = usePrintedAt();
   const wide = useIsWide();
+  const enterRow = useEnterAnimation();
 
   const touch = (key: string) => setTouched((t) => (t.has(key) ? t : new Set(t).add(key)));
   const shows = (key: string) => showAllErrors || touched.has(key);
@@ -163,7 +165,7 @@ export function AddBill({ draft, summary, dispatch, onNext }: Props) {
     <>
       <div className="action-bar__sum" aria-live="polite">
         <span className="action-bar__label">Subtotal</span>
-        <span className="action-bar__amount">{formatCents(summary.subtotal)}</span>
+        <BarAmount cents={summary.subtotal} />
         {!summary.hasPricedItem ? (
           <span className="action-bar__sub">Add an item to continue</span>
         ) : (
@@ -214,6 +216,7 @@ export function AddBill({ draft, summary, dispatch, onNext }: Props) {
                 return (
                   <li
                     key={item.id}
+                    ref={enterRow}
                     className={`item-row ${isAddRow ? 'is-add' : ''} ${showError ? 'has-error' : ''}`}
                     onFocus={() => setFocusedId(item.id)}
                     onBlur={() => setFocusedId(null)}
