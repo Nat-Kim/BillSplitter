@@ -39,6 +39,8 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
   const nameInput = useRef<HTMLInputElement>(null);
   const [newName, setNewName] = useState('');
   const [nameError, setNameError] = useState<string | null>(null);
+  /** Phones: once 2+ people are in, the name field folds into a "+ Add" chip to free up room. */
+  const [adding, setAdding] = useState(people.length < 2);
   const [editing, setEditing] = useState<{ id: string; name: string; error: string | null } | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [removed, setRemoved] = useState<RemovedPerson | null>(null);
@@ -48,6 +50,7 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
   const lastSelected = useRef<string | null>(null);
   const lastEditing = useRef<string | null>(null);
   const wide = useIsWide();
+  const showNameField = wide || adding || people.length < 2 || newName !== '' || !!nameError;
   const enterChip = useEnterAnimation();
   const stampIn = useEnterAnimation(STAMP_IN, 200);
 
@@ -101,10 +104,17 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
     if (last && focusIsLost()) (document.getElementById(`person-${last}`) ?? nameInput.current)?.focus();
   }, [editingId]);
 
+  /** Fold the name field away once they've moved on to assigning (never mid-name). */
+  const foldNameField = () => {
+    if (newName === '') setAdding(false);
+  };
+
   /** Opens the tray on an item because the user asked to, and moves focus into it. */
   const openTray = (id: string) => {
     trayFocus.current = 'first-chip';
     setSelectedId(id);
+    // Only on a tap (the click has already landed), so nothing shifts under their finger.
+    foldNameField();
   };
 
   // Escape closes the tray or the name editor.
@@ -155,6 +165,7 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
     // On desktop the tray moves to the next row (a new element), so focus has to follow it.
     if (next) trayFocus.current = 'next-button';
     setSelectedId(next ? next.id : null);
+    foldNameField();
   };
 
   const tryNext = () => {
@@ -221,7 +232,7 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
             <Icon name="arrowLeft" size={18} /> Edit bill
           </button>
           <h1 className="screen__title" tabIndex={-1}>Who's splitting?</h1>
-          <p className="screen__lede">Add everyone at the table, then tap an item and pick who had it.</p>
+          <p className="screen__lede only-wide">Add everyone at the table, then tap an item and pick who had it.</p>
 
           {/* ---- People ---- */}
           <section className="card" aria-labelledby="people-heading">
@@ -232,36 +243,39 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
               {people.length > 0 && <span className="card__meta">{people.length}</span>}
             </div>
 
-            <form className="add-person" onSubmit={addPerson} noValidate>
-              <input
-                ref={nameInput}
-                className="field"
-                type="text"
-                value={newName}
-                placeholder={
-                  people.length >= MAX_PEOPLE ? `Up to ${MAX_PEOPLE} people` : people.length === 0 ? 'Your name' : 'Add a name'
-                }
-                aria-label="Person's name"
-                aria-invalid={!!nameError || undefined}
-                aria-describedby={nameError ? 'name-error' : undefined}
-                autoComplete="off"
-                autoCapitalize="words"
-                enterKeyHint="done"
-                maxLength={MAX_NAME_LENGTH}
-                disabled={people.length >= MAX_PEOPLE}
-                onBlur={(e) => {
-                  // Not when focus is just moving to the Add button.
-                  if (!e.currentTarget.form?.contains(e.relatedTarget as Node | null)) maybeAutoSelect();
-                }}
-                onChange={(e) => {
-                  setNewName(e.target.value);
-                  if (nameError) setNameError(null);
-                }}
-              />
-              <button type="submit" className="btn btn--primary btn--compact" disabled={people.length >= MAX_PEOPLE}>
-                <Icon name="plus" size={18} /> Add
-              </button>
-            </form>
+            {showNameField && (
+              <form className="add-person" onSubmit={addPerson} noValidate>
+                <input
+                  ref={nameInput}
+                  autoFocus={adding && people.length >= 2} /* opened from the "+ Add" chip */
+                  className="field"
+                  type="text"
+                  value={newName}
+                  placeholder={
+                    people.length >= MAX_PEOPLE ? `Up to ${MAX_PEOPLE} people` : people.length === 0 ? 'Your name' : 'Add a name'
+                  }
+                  aria-label="Person's name"
+                  aria-invalid={!!nameError || undefined}
+                  aria-describedby={nameError ? 'name-error' : undefined}
+                  autoComplete="off"
+                  autoCapitalize="words"
+                  enterKeyHint="done"
+                  maxLength={MAX_NAME_LENGTH}
+                  disabled={people.length >= MAX_PEOPLE}
+                  onBlur={(e) => {
+                    // Not when focus is just moving to the Add button.
+                    if (!e.currentTarget.form?.contains(e.relatedTarget as Node | null)) maybeAutoSelect();
+                  }}
+                  onChange={(e) => {
+                    setNewName(e.target.value);
+                    if (nameError) setNameError(null);
+                  }}
+                />
+                <button type="submit" className="btn btn--primary btn--compact" disabled={people.length >= MAX_PEOPLE}>
+                  <Icon name="plus" size={18} /> Add
+                </button>
+              </form>
+            )}
             {nameError && (
               <p id="name-error" className="field-error" role="alert">
                 <Icon name="alert" size={14} /> {nameError}
@@ -297,6 +311,13 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
                     </button>
                   </li>
                 ))}
+                {!showNameField && people.length < MAX_PEOPLE && (
+                  <li>
+                    <button type="button" className="person-chip person-chip--add" onClick={() => setAdding(true)}>
+                      <Icon name="plus" size={18} /> Add
+                    </button>
+                  </li>
+                )}
               </ul>
             )}
 
@@ -354,7 +375,7 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
             >
               <span className="switch-row__text">
                 <span className="switch-row__title">Just split evenly</span>
-                <span className="switch-row__hint">Everyone pays the same share of the whole bill</span>
+                <span className="switch-row__hint only-wide">Everyone pays the same share of the whole bill</span>
               </span>
               <span className="switch" aria-hidden="true">
                 <span className="switch__thumb" />
@@ -376,6 +397,9 @@ export function AssignPeople({ draft, summary, assign, dispatch, onBack, onNext 
             </div>
             {waitingForPeople && assign.lines.length > 0 && (
               <p className="card__note">Once people are added, tap each item to pick who had it.</p>
+            )}
+            {canAssign && people.length >= 2 && assignedCount === 0 && assign.lines.length > 0 && (
+              <p className="card__note only-narrow">Tap an item to pick who had it.</p>
             )}
             {assign.lines.length === 0 ? (
               <p className="card__note">No items yet. Go back and add some.</p>
@@ -467,6 +491,11 @@ function LineRow(props: {
   const body = (
     <>
       <span className="line__top">
+        {flagged && (
+          <span className="stamp-missing line__missing" aria-hidden="true">
+            ?
+          </span>
+        )}
         <span className="line__name">{line.label}</span>
         <span className="leader" aria-hidden="true" />
         <span className="line__price">{formatCents(line.cents)}</span>

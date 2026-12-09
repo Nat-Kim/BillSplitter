@@ -59,7 +59,7 @@ Icon: a paper receipt torn into two halves on DivvyIt green (`public/favicon.svg
 
 ### 1. Add bill
 **Phone (paper sheet):**
-- Sheet header: `DIVVYIT` centered, then `BILL · <date> · <time>` in muted mono.
+- Sheet header: `BILL · <date> · <time>` in muted mono, centered (no second wordmark: the top band has it).
 - `ITEMS` label with the count on the right. Each row: name input, price input (right-aligned, tabular), delete (48px hit area overlapping the paper padding). Last row is always the dashed "ADD AN ITEM" row. Enter on name → price; Enter on price → next row.
 - Prices tidy on blur (`$1200` → `1,200.00`). Errors show under the row after leaving the field, or for all fields when Next is tapped (focus jumps to the first one).
 - Delete shows an "Undo" toast for 5s.
@@ -72,11 +72,11 @@ Icon: a paper receipt torn into two halves on DivvyIt green (`public/favicon.svg
 
 ### 2. Assign people
 **Phone (paper sheet):**
-- "← Edit bill" link, title "Who's splitting?".
-- `PEOPLE` section: name input + **Add** (Enter adds and keeps the keyboard up), then person chips: stamp, name, and running subtotal once above $0. Tap a chip → inline editor (rename / remove / cancel).
-- "Just split evenly" switch.
+- "← Edit bill" link, title "Who's splitting?" (no lede on phones; the empty-state notes guide instead).
+- `PEOPLE` section: name input + **Add** (Enter adds and keeps the keyboard up), then person chips: stamp, name, and running subtotal once above $0. Tap a chip → inline editor (rename / remove / cancel). With 2+ people, the name field folds into a dashed **+ Add** chip at the end of the chips when you tap an item or **Next item** (never while a name is typed), and starts folded when you come back to the step; tapping **+ Add** opens it with the keyboard up.
+- "Just split evenly" switch, one line (its description shows on desktop only).
 - **Empty state (no people yet):** a muted hint under the name field ("Start with your name, then add everyone else at the table."; with one person: "Now add who else is at the table."), a note in `WHO HAD WHAT` ("Once people are added, tap each item to pick who had it."), no "3 of 5" count, and no NEEDS SOMEONE flags — on the desktop receipt either. Items only become problems once there's someone to assign.
-- `WHO HAD WHAT` with "3 of 5" on the right. One tappable row per item: stamps (overlapping) + item name + leaders + price, with names ("Alice & Bob", "Everyone") underneath. Unassigned rows print **NEEDS SOMEONE** in thermal red with a dashed "?" stamp. The selected row gets the green wash.
+- `WHO HAD WHAT` with "3 of 5" on the right, and "Tap an item to pick who had it." until the first one is assigned. One tappable row per item: item name + leaders + price, with stamps (overlapping) and names ("Alice & Bob", "Everyone") underneath. Unassigned rows are one line in thermal red with a dashed "?" stamp before the name (the "3 of 5" count and the register say what's missing; desktop rows also say **Needs someone**). The selected row gets the green wash.
 - **Assign tray** in the register (dark), when an item is selected: "Who had *Burger*? $15.00 ✕", chips (Everyone + one per person; selected chips fill with the person's register-palette color and show a check), "Split 2 ways · $7.50 each" and **Next item →** / **Done**. Opens itself on the first unassigned item once you leave the name field. Esc closes it.
 - `BEFORE TIP` section (each person's total with tax & extras) once complete.
 - Register: "Before tip $111.31" + **Next →**, or "Not ready yet / 2 items need someone" with a dimmed (still tappable) Next.

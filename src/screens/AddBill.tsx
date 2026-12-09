@@ -53,10 +53,12 @@ export function AddBill({ draft, summary, dispatch, onNext }: Props) {
   const touch = (key: string) => setTouched((t) => (t.has(key) ? t : new Set(t).add(key)));
   const shows = (key: string) => showAllErrors || touched.has(key);
 
-  // Focus a row once React has rendered it (after a delete, the next row).
+  // After a delete or an Undo, keep keyboard users in place by focusing a row's delete button
+  // once React has rendered it. Not a text field: on phones that would open the keyboard and
+  // cover the Undo toast. No such button (only the add row left) → the Items heading.
   useEffect(() => {
     if (!pendingFocus) return;
-    refs.current.get(pendingFocus)?.name?.focus();
+    (document.getElementById(`delete-${pendingFocus}`) ?? document.getElementById('items-heading'))?.focus();
     setPendingFocus(null);
   }, [pendingFocus, draft.items]);
 
@@ -70,10 +72,12 @@ export function AddBill({ draft, summary, dispatch, onNext }: Props) {
   const removeItem = (index: number) => {
     const item = draft.items[index]!;
     const next = draft.items[index + 1];
+    const nextIsAddRow = !!next && index + 1 === draft.items.length - 1 && isBlank(next);
+    const target = next && !nextIsAddRow ? next : draft.items[index - 1];
     dispatch({ type: 'removeItem', id: item.id });
     setUndo({ item, index });
     setScanUndo(null);
-    if (next) setPendingFocus(next.id);
+    setPendingFocus(target?.id ?? 'none');
   };
 
   const onEnter = (e: KeyboardEvent<HTMLInputElement>, go: () => void) => {
@@ -192,7 +196,7 @@ export function AddBill({ draft, summary, dispatch, onNext }: Props) {
 
           <section className="card" aria-labelledby="items-heading">
             <div className="card__head">
-              <h2 id="items-heading" className="card__title">
+              <h2 id="items-heading" className="card__title" tabIndex={-1}>
                 Items
               </h2>
               {itemCount > 0 && (
@@ -258,6 +262,7 @@ export function AddBill({ draft, summary, dispatch, onNext }: Props) {
                       ) : (
                         <button
                           type="button"
+                          id={`delete-${item.id}`}
                           className="icon-btn icon-btn--danger"
                           aria-label={`Delete ${item.name.trim() || label}`}
                           onClick={() => removeItem(index)}

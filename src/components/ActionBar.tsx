@@ -38,6 +38,12 @@ export function ActionBar({ tray, children }: { tray?: ReactNode; children: Reac
     };
   }, []);
 
+  // Also on every render: when the tray opens, the page's scroll-into-view (a later, passive
+  // effect) must already see the taller bar, and the ResizeObserver can report too late.
+  useLayoutEffect(() => {
+    if (ref.current) document.documentElement.style.setProperty('--footer-h', `${ref.current.offsetHeight}px`);
+  });
+
   return (
     <footer ref={ref} className="action-bar">
       {tray}

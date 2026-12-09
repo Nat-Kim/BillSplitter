@@ -28,7 +28,6 @@ const SLIP_TILTS = [-1.2, 0.8, -0.4, 1, -0.7, 0.5];
 
 const printedAt = () =>
   new Intl.DateTimeFormat(undefined, {
-    weekday: 'short',
     month: 'short',
     day: 'numeric',
     hour: 'numeric',
@@ -257,7 +256,10 @@ export function TipResults({ draft, summary, dispatch, onBack, onNewBill }: Prop
                 Each person pays
               </h2>
               <p className="slip__meta">
-                {stamp} · {draft.people.length} people · {itemCount} {itemCount === 1 ? 'item' : 'items'}
+                <span className="nowrap">{stamp}</span> ·{' '}
+                <span className="nowrap">
+                  {draft.people.length} people · {itemCount} {itemCount === 1 ? 'item' : 'items'}
+                </span>
               </p>
             </header>
 

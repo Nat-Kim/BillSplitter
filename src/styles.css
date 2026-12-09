@@ -259,7 +259,8 @@ p {
 }
 
 /* Page headings get focus (tabIndex -1) when the page or step changes; they aren't controls, so no ring. */
-h1[tabindex='-1']:focus {
+h1[tabindex='-1']:focus,
+h2[tabindex='-1']:focus {
   outline: none;
 }
 
@@ -414,7 +415,7 @@ h1[tabindex='-1']:focus {
 }
 
 .item-row__price {
-  flex: 0 0 116px;
+  flex: 0 0 100px;
 }
 
 .item-row .icon-btn,
@@ -424,6 +425,18 @@ h1[tabindex='-1']:focus {
 
 .item-row.is-add .item-row__fields {
   padding-top: 8px;
+}
+
+/* Phones: give item names the room. Tighter "$" padding in prices, and the delete button
+   hangs further into the paper margin (its tap area stays 48px). */
+@media (max-width: 959.98px) {
+  .item-row__fields { gap: 4px; }
+  .item-row__price input { padding-left: 18px; padding-right: 4px; }
+  .item-row__price .money__prefix { left: 4px; }
+  .item-row .icon-btn,
+  .item-row .icon-btn-spacer { margin-right: -14px; }
+  /* The top band already says DIVVYIT; the sheet just prints the date. */
+  .sheet > .rhead .rhead__brand { display: none; }
 }
 
 .item-row.is-add .item-row__name {
@@ -937,6 +950,16 @@ h1[tabindex='-1']:focus {
   text-align: left;
 }
 
+.person-chip--add {
+  gap: 6px;
+  padding: 4px 16px 4px 12px;
+  border-style: dashed;
+  border-color: var(--field-line);
+  background: transparent;
+  color: var(--primary);
+  font-weight: 600;
+}
+
 .person-chip.is-editing {
   border-color: var(--primary);
 }
@@ -1117,6 +1140,10 @@ button.line:active {
   min-width: 0;
 }
 
+.line__who:empty {
+  display: none; /* no people yet: no blank second line */
+}
+
 .line__names {
   min-width: 0;
   font-size: 14px;
@@ -1140,6 +1167,23 @@ button.line:active {
 
 .line.needs-someone .line__top {
   color: var(--danger);
+}
+
+/* Phones: a dashed "?" stamp on the same line replaces the NEEDS SOMEONE line. */
+.line__missing {
+  align-self: center;
+  margin-right: 10px;
+  transform: rotate(-6deg);
+}
+
+@media (max-width: 959.98px) {
+  .line.needs-someone .line__who { display: none; }
+  .line.needs-someone { justify-content: center; }
+  .switch-row { min-height: var(--tap); }
+}
+
+@media (min-width: 960px) {
+  .line__missing { display: none; }
 }
 
 /* Stamps beside lines on the phone's paper sheet. */
@@ -1426,12 +1470,15 @@ button.line:active {
 
 .slip__meta {
   margin-top: 4px;
+  text-wrap: balance;
   font-family: var(--mono);
   font-size: 12px;
   letter-spacing: 0.04em;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
+
+.nowrap { white-space: nowrap; }
 
 /* Dotted leader between a label and its amount, sitting on the text baseline. */
 .leader {
@@ -2834,7 +2881,7 @@ a.btn {
 /* Very narrow phones (320px): tighten the price column. */
 @media (max-width: 359px) {
   .item-row__price {
-    flex-basis: 96px;
+    flex-basis: 88px;
   }
   .charge-row__input {
     flex-basis: 112px;
