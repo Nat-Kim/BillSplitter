@@ -1183,7 +1183,7 @@ button.line:active {
 }
 
 @media (min-width: 960px) {
-  .line__missing { display: none; }
+  .line .line__missing { display: none; } /* beats .stamp-missing, which comes later */
 }
 
 /* Stamps beside lines on the phone's paper sheet. */
