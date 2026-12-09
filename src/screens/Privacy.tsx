@@ -1,5 +1,5 @@
 import { Icon } from '../components/Icon';
-import { SUPPORT_URL } from '../lib/support';
+import { CONTACT_EMAIL, CONTACT_HREF, SUPPORT_URL } from '../lib/support';
 import { TopBar } from '../components/TopBar';
 import { HOME_HREF, SPLIT_HREF } from '../useRoute';
 
@@ -18,7 +18,7 @@ export function Privacy() {
       />
       <main className="prose">
         <h1 tabIndex={-1}>Privacy</h1>
-        <p className="prose__updated">Last updated December 8, 2026</p>
+        <p className="prose__updated">Last updated December 9, 2026</p>
 
         <p>
           DivvyIt splits a restaurant bill. There's no account or sign-up, and we don't have a database of bills or
@@ -84,6 +84,12 @@ export function Privacy() {
             </p>
           </>
         )}
+
+        <h2>Contact</h2>
+        <p>
+          Questions, feedback or a refund for a coffee? Email <a href={CONTACT_HREF}>{CONTACT_EMAIL}</a>. If you write to
+          us, we see your email address and what you send, and use them only to reply.
+        </p>
 
         <h2>Changes</h2>
         <p>If what we collect changes, we'll update this page and the date at the top.</p>

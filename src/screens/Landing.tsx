@@ -3,7 +3,7 @@ import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
 import { TopBar } from '../components/TopBar';
 import { formatCents } from '../lib/money';
-import { SUPPORT_URL } from '../lib/support';
+import { CONTACT_HREF, SUPPORT_URL } from '../lib/support';
 import { SAMPLE_ITEMS, SAMPLE_PEOPLE, sampleSplit } from '../state/sample';
 import { loadDraft } from '../state/storage';
 import { PRIVACY_HREF, SPLIT_HREF } from '../useRoute';
@@ -251,16 +251,23 @@ export function Landing() {
       </main>
 
       <footer className="lfooter">
-        <span className="wordmark wordmark--sm">DivvyIt</span>
-        <span>No login. Your bill is saved on your device.</span>
-        <a className="lfooter__link" href={PRIVACY_HREF}>
-          Privacy
-        </a>
-        {SUPPORT_URL && (
-          <a className="lfooter__link" href={SUPPORT_URL} target="_blank" rel="noreferrer">
-            Buy me a coffee<span className="sr-only"> (opens in a new tab)</span>
+        <div className="lfooter__brand">
+          <span className="wordmark wordmark--sm">DivvyIt</span>
+          <span>No login. Your bill is saved on your device.</span>
+        </div>
+        <nav className="lfooter__links" aria-label="Footer">
+          <a className="lfooter__link" href={PRIVACY_HREF}>
+            Privacy
           </a>
-        )}
+          <a className="lfooter__link" href={CONTACT_HREF}>
+            Contact
+          </a>
+          {SUPPORT_URL && (
+            <a className="lfooter__link" href={SUPPORT_URL} target="_blank" rel="noreferrer">
+              Buy me a coffee<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          )}
+        </nav>
       </footer>
     </div>
   );
