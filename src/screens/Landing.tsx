@@ -10,10 +10,10 @@ import { PRIVACY_HREF, SPLIT_HREF } from '../useRoute';
 
 const person = (id: string) => SAMPLE_PEOPLE.find((p) => p.id === id)!;
 
-function StartButton({ resume, size = 'lg' }: { resume: boolean; size?: 'lg' | 'sm' }) {
+function StartButton({ resume }: { resume: boolean }) {
   return (
-    <a className={`btn btn--primary ${size === 'lg' ? 'btn--hero' : 'btn--compact'}`} href={SPLIT_HREF}>
-      {resume ? 'Continue your bill' : size === 'lg' ? 'Split a bill' : 'Open calculator'}
+    <a className="btn btn--primary btn--hero" href={SPLIT_HREF}>
+      {resume ? 'Continue your bill' : 'Split a bill'}
       <Icon name="arrowRight" />
     </a>
   );
@@ -31,7 +31,7 @@ export function Landing() {
 
   return (
     <div className="landing">
-      <TopBar className="landing__bar" actions={<StartButton resume={resume} size="sm" />} />
+      <TopBar />
 
       <main>
         {/* ---------- Hero ---------- */}

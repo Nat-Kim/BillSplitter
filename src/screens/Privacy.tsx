@@ -9,7 +9,6 @@ export function Privacy() {
   return (
     <div className="landing">
       <TopBar
-        className="landing__bar"
         actions={
           <a className="text-btn text-btn--muted home-link" href={HOME_HREF}>
             <Icon name="arrowLeft" size={18} /> Home

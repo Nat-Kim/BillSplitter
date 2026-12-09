@@ -2385,20 +2385,6 @@ button.line:active {
   padding-right: max(20px, env(safe-area-inset-right));
 }
 
-.landing__bar .btn--compact {
-  flex: none;
-  margin-right: 4px;
-  padding: 0 14px 0 16px;
-  font-size: 15px;
-  white-space: nowrap;
-}
-
-@media (max-width: 399.98px) {
-  .landing__bar .btn--compact svg {
-    display: none;
-  }
-}
-
 a.btn {
   text-decoration: none;
 }

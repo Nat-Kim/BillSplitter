@@ -45,7 +45,7 @@ Thermal red is used for problems printed on paper ("NEEDS SOMEONE"). Green is fo
 
 ### 0. Landing (`#/`)
 Hash routes: `#/` is the landing page, `#/split` is the calculator (works on any static host, Back works). The wordmark links home.
-- On the table, max 1120px. Header: wordmark, **Open calculator** (or **Continue your bill** when a draft has a price or a person).
+- On the table, max 1120px. Header: wordmark only. It isn't sticky, so a header button would only duplicate the hero's **Split a bill** right below it. The hero and closing buttons read **Continue your bill** when a draft has a price or a person.
 - Hero: headline + lede + **Split a bill →**, and a tilted paper receipt of the sample dinner (`src/state/sample.ts`, computed by `splitBill`, so the numbers are real) with stamps, totals and the per-person block.
 - The problem: three pain cards (napkin math, "split it evenly", pennies that don't add up), then an "Even isn't fair" slip comparing the even split to DivvyIt's for the same dinner.
 - The fix: the three steps. Why it works: six features with a green left rule.
