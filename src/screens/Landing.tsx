@@ -37,13 +37,13 @@ export function Landing() {
         {/* ---------- Hero ---------- */}
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero__copy">
-            <p className="eyebrow">Bill splitting, to the cent</p>
+            <p className="eyebrow">Bill splitter &amp; tip calculator</p>
             <h1 id="hero-title" className="hero__title" tabIndex={-1}>
               Everyone pays for what <em>they</em> ordered.
             </h1>
             <p className="hero__lede">
-              DivvyIt turns a restaurant receipt into an exact total for each person — shared plates, tax and tip
-              included — in about a minute. Right in your browser, at the table.
+              Snap a photo of the receipt, tap who had what, and DivvyIt splits the bill into an exact total for each
+              person — shared plates, tax and tip included. Right in your browser, at the table.
             </p>
             <div className="hero__cta">
               <StartButton resume={resume} />
@@ -192,8 +192,11 @@ export function Landing() {
           <ol className="steps-how">
             <li>
               <span className="steps-how__num" aria-hidden="true">1</span>
-              <h3>Type in the bill</h3>
-              <p>Items and prices, then tax, service charge or a coupon — exactly as printed on the receipt.</p>
+              <h3>Scan or type the bill</h3>
+              <p>
+                Take a photo of the receipt and DivvyIt reads the items, tax and any coupons for you. Or type them in.
+                Either way, check them against the paper.
+              </p>
             </li>
             <li>
               <span className="steps-how__num" aria-hidden="true">2</span>

@@ -12,7 +12,7 @@ import { canContinue, type Step } from './state/billDraft';
 import { useBillDraft } from './state/useBillDraft';
 import { HOME_HREF, useRoute } from './useRoute';
 
-const HOME_TITLE = 'DivvyIt — split the bill to the cent'; // same as index.html
+const HOME_TITLE = 'DivvyIt — Bill Splitter & Tip Calculator'; // same as index.html
 const STEP_NAMES = ['Bill', 'People', 'Tip'] as const;
 
 export function App() {
