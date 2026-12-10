@@ -50,4 +50,7 @@ Each phase ends with passing tests and something you can try. Don't start a phas
 - ~~Landing footer and header~~ Done 2026-12-09: the footer is a dashed rule with the brand on the left and a row of links (Privacy, Contact, Support DivvyIt), wrapping under the brand on phones; the header button is gone, since the bar isn't sticky and it duplicated the hero's "Split a bill".
 - Uneven item splits.
   - ~~Per-person "paid" checkoffs~~ Dropped 2026-12-08: not needed; DivvyIt stops at the totals.
-  - Uneven splits — not started. Before building: SPEC.md still lists them as out of scope for v1 (move them into scope), and decide how people enter them (shares like "3 slices vs 1", percentages, or dollar amounts). `allocate()` already splits by weights, so the math needs a new worked example + test, not a new rule.
+  - Uneven splits — not started.
+
+## Growth
+- Search engines: `public/robots.txt` and `public/sitemap.xml` added 2026-12-10 (one URL: hash routes are the same page to Google). Still to do by hand: verify divvyit.ca in Google Search Console (DNS TXT record in Cloudflare), submit the sitemap, then import into Bing Webmaster Tools. Add each new real page (not `#/` routes) to the sitemap. Before building: SPEC.md still lists them as out of scope for v1 (move them into scope), and decide how people enter them (shares like "3 slices vs 1", percentages, or dollar amounts). `allocate()` already splits by weights, so the math needs a new worked example + test, not a new rule.

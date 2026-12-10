@@ -1,0 +1,7 @@
+# Rules for search engine crawlers. See https://developers.google.com/search/docs/crawling-indexing/robots/intro
+User-agent: *
+Allow: /
+# The receipt scanner endpoint isn't a page; nothing to index there.
+Disallow: /api/
+
+Sitemap: https://divvyit.ca/sitemap.xml
