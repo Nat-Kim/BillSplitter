@@ -26,6 +26,35 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="DivvyIt: a receipt showing each person's share adding up exactly to the bill." />
     <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Structured data (schema.org JSON-LD): tells search engines what this site is. WebSite gives
+         Google the site name to show in results; WebApplication describes the app. Only state facts:
+         never add ratings or reviews unless they're real. Check with search.google.com/test/rich-results -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://divvyit.ca/#website",
+            "name": "DivvyIt",
+            "url": "https://divvyit.ca/"
+          },
+          {
+            "@type": "WebApplication",
+            "name": "DivvyIt",
+            "url": "https://divvyit.ca/",
+            "description": "Bill splitter and tip calculator for restaurants. Scan the receipt, tap who had what, and split tax and tip fairly, to the cent.",
+            "applicationCategory": "FinanceApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "image": "https://divvyit.ca/og-image.png",
+            "isPartOf": { "@id": "https://divvyit.ca/#website" },
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CAD" }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
