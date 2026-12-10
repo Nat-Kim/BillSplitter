@@ -359,7 +359,7 @@ export function TipResults({ draft, summary, dispatch, onBack, onNewBill }: Prop
               <p className="support-note">
                 Saved you some math?{' '}
                 <a className="support-note__link" href={SUPPORT_URL} target="_blank" rel="noreferrer">
-                  Buy me a coffee<span className="sr-only"> (opens in a new tab)</span>
+                  Support DivvyIt<span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </p>
             )}

@@ -49,7 +49,7 @@ Hash routes: `#/` is the landing page, `#/split` is the calculator (works on any
 - Hero: headline + lede + **Split a bill →**, and a tilted paper receipt of the sample dinner (`src/state/sample.ts`, computed by `splitBill`, so the numbers are real) with stamps, totals and the per-person block.
 - The problem: three pain cards (napkin math, "split it evenly", pennies that don't add up), then an "Even isn't fair" slip comparing the even split to DivvyIt's for the same dinner.
 - The fix: the three steps. Why it works: six features with a green left rule.
-- Closing call to action in register colors, then a footer under a dashed rule: wordmark and "No login. Your bill is saved on your device." on the left, a row of **Privacy**, **Contact** (mailto `hello@divvyit.ca`) and, if set, **Buy me a coffee** links (on the right from 720px; wrapped under the brand on phones).
+- Closing call to action in register colors, then a footer under a dashed rule: wordmark and "No login. Your bill is saved on your device." on the left, a row of **Privacy**, **Contact** (mailto `hello@divvyit.ca`) and, if set, **Support DivvyIt** links (on the right from 720px; wrapped under the brand on phones).
 
 ### Privacy (`#/privacy`)
 Table background with one paper sheet (max 640px) of plain-language text: sections under dashed rules, links in green, "Split a bill →" at the end. "← Home" in the top bar.

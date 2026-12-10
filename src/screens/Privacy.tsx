@@ -71,9 +71,9 @@ export function Privacy() {
 
         {SUPPORT_URL && (
           <>
-            <h2>Buying me a coffee</h2>
+            <h2>Supporting DivvyIt</h2>
             <p>
-              The "Buy me a coffee" link is optional and opens a payment page run by{' '}
+              The "Support DivvyIt" link is optional and opens a payment page run by{' '}
               <a href="https://stripe.com/privacy" target="_blank" rel="noreferrer">
                 Stripe<span className="sr-only"> (opens in a new tab)</span>
               </a>
@@ -86,7 +86,7 @@ export function Privacy() {
 
         <h2>Contact</h2>
         <p>
-          Questions, feedback or a refund for a coffee? Email <a href={CONTACT_HREF}>{CONTACT_EMAIL}</a>. If you write to
+          Questions, feedback or a refund for a payment? Email <a href={CONTACT_HREF}>{CONTACT_EMAIL}</a>. If you write to
           us, we see your email address and what you send, and use them only to reply.
         </p>
 

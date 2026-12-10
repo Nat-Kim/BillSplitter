@@ -264,7 +264,7 @@ export function Landing() {
           </a>
           {SUPPORT_URL && (
             <a className="lfooter__link" href={SUPPORT_URL} target="_blank" rel="noreferrer">
-              Buy me a coffee<span className="sr-only"> (opens in a new tab)</span>
+              Support DivvyIt<span className="sr-only"> (opens in a new tab)</span>
             </a>
           )}
         </nav>
