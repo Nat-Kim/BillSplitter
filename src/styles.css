@@ -2696,6 +2696,58 @@ a.btn {
   color: var(--text-muted);
 }
 
+/* FAQ: native <details> rows under dashed rules; the whole question row is the tap target */
+.faq {
+  max-width: 46em;
+  margin-top: 28px;
+  border-bottom: 1.5px dashed var(--rule);
+}
+
+.faq__item {
+  border-top: 1.5px dashed var(--rule);
+}
+
+.faq__q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: var(--tap);
+  padding: 14px 0;
+  list-style: none;
+  cursor: pointer;
+}
+
+.faq__q::-webkit-details-marker {
+  display: none;
+}
+
+.faq__q h3 {
+  font-size: 17px;
+}
+
+.faq__q svg {
+  flex: none;
+  color: var(--text-muted);
+  transition: transform 150ms ease;
+}
+
+.faq__item[open] .faq__q svg {
+  transform: rotate(180deg);
+}
+
+.faq__a {
+  display: grid;
+  gap: 8px;
+  padding: 0 40px 20px 0;
+  color: var(--text-muted);
+}
+
+.faq__a a {
+  color: var(--primary);
+  font-weight: 600;
+}
+
 /* Closing call to action: the register */
 .lcta {
   display: flex;

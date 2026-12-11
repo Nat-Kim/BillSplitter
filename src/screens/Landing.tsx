@@ -2,6 +2,7 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
 import { TopBar } from '../components/TopBar';
+import { FAQ } from '../lib/faq';
 import { formatCents } from '../lib/money';
 import { CONTACT_HREF, SUPPORT_URL } from '../lib/support';
 import { SAMPLE_ITEMS, SAMPLE_PEOPLE, sampleSplit } from '../state/sample';
@@ -243,6 +244,32 @@ export function Landing() {
               <p>Open it in any browser. The friend who doesn’t have “the app” sees the same numbers you do.</p>
             </li>
           </ul>
+        </section>
+
+        {/* ---------- FAQ (text in src/lib/faq.ts, also used for the FAQPage structured data) ---------- */}
+        <section className="lsection" aria-labelledby="faq-title">
+          <p className="eyebrow">FAQ</p>
+          <h2 id="faq-title" className="lsection__title">
+            Questions, answered.
+          </h2>
+          <div className="faq">
+            {FAQ.map((item) => (
+              <details className="faq__item" key={item.question}>
+                <summary className="faq__q">
+                  <h3>{item.question}</h3>
+                  <Icon name="chevronDown" />
+                </summary>
+                <div className="faq__a">
+                  <p>{item.answer}</p>
+                  {item.link && (
+                    <p>
+                      <a href={item.link.href}>{item.link.label}</a>
+                    </p>
+                  )}
+                </div>
+              </details>
+            ))}
+          </div>
         </section>
 
         {/* ---------- Final CTA ---------- */}

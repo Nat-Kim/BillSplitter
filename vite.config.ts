@@ -3,6 +3,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import Anthropic from '@anthropic-ai/sdk';
 import type * as ScanModule from './api/_lib/scanReceipt';
+import { faqJsonLdScript } from './src/lib/faq';
 
 interface DevRequest extends AsyncIterable<Uint8Array<ArrayBuffer>> {
   method?: string;
@@ -58,8 +59,21 @@ function devScanApi(): Plugin {
   };
 }
 
+/**
+ * Writes the landing FAQ (src/lib/faq.ts) into index.html as FAQPage structured data, in dev and
+ * in the build, so crawlers that don't run JavaScript still read it and it always matches the page.
+ */
+function faqStructuredData(): Plugin {
+  return {
+    name: 'divvyit-faq-structured-data',
+    transformIndexHtml: () => [
+      { tag: 'script', attrs: { type: 'application/ld+json' }, children: faqJsonLdScript(), injectTo: 'head' },
+    ],
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), devScanApi()],
+  plugins: [react(), devScanApi(), faqStructuredData()],
   test: {
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'api/**/*.test.ts'],
   },
