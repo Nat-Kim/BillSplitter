@@ -247,11 +247,13 @@ export function Landing() {
         </section>
 
         {/* ---------- FAQ (text in src/lib/faq.ts, also used for the FAQPage structured data) ---------- */}
-        <section className="lsection" aria-labelledby="faq-title">
-          <p className="eyebrow">FAQ</p>
-          <h2 id="faq-title" className="lsection__title">
-            Questions, answered.
-          </h2>
+        <section className="lsection lsection--faq" aria-labelledby="faq-title">
+          <div className="lsection__head">
+            <p className="eyebrow">FAQ</p>
+            <h2 id="faq-title" className="lsection__title">
+              Questions, answered.
+            </h2>
+          </div>
           <div className="faq">
             {FAQ.map((item) => (
               <details className="faq__item" key={item.question}>

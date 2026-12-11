@@ -2696,9 +2696,9 @@ a.btn {
   color: var(--text-muted);
 }
 
-/* FAQ: native <details> rows under dashed rules; the whole question row is the tap target */
+/* FAQ: native <details> rows under dashed rules; the whole question row is the tap target.
+   Wide screens: heading on the left, questions filling the rest of the row. */
 .faq {
-  max-width: 46em;
   margin-top: 28px;
   border-bottom: 1.5px dashed var(--rule);
 }
@@ -2746,6 +2746,19 @@ a.btn {
 .faq__a a {
   color: var(--primary);
   font-weight: 600;
+}
+
+@media (min-width: 960px) {
+  .lsection--faq {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 48px;
+    align-items: start;
+  }
+
+  .lsection--faq .faq {
+    margin-top: 0;
+  }
 }
 
 /* Closing call to action: the register */
