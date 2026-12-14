@@ -141,7 +141,7 @@ export function TipResults({ draft, summary, dispatch, onBack, onNewBill }: Prop
             </div>
 
             <RadioSeg
-              className="seg--5"
+              className="seg--6"
               label="Tip amount"
               options={[
                 ...TIP_PRESETS.map((p) => ({

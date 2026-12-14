@@ -10,7 +10,7 @@ Split a restaurant bill fairly: everyone pays for what they had, plus their prop
 - Enter tax as printed on the receipt, or as a rate ("Use a % instead": up to 3 decimals, e.g. 14.975; applied after discount, rounded half up — see CALCULATIONS.md). Switching back to an amount carries the computed value over.
 - Optional service charge / auto-gratuity as printed on the receipt.
 - Optional receipt subtotal, used only to warn if the items don't add up to it.
-- Tip: presets 15% / 18% (default) / 20% / 25%, custom whole-number %, or custom dollar amount. Percent tips can be on the pre-tax or post-tax amount.
+- Tip: presets 0% (default) / 15% / 18% / 20% / 25%, custom whole-number %, or custom dollar amount. Percent tips can be on the pre-tax or post-tax amount.
 - Results: per-person total in large text; tap to expand the breakdown (each item with "split N ways", discount, tax, service charge, tip).
 - Check line: everyone's totals add up to exactly the bill (items − discount + tax + service + tip).
 - Warning when the receipt has a service charge and a tip is also set, with a one-tap "Remove tip".

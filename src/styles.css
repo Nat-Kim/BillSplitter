@@ -1369,7 +1369,7 @@ button.line:active {
   border-radius: 12px;
 }
 
-.seg--5 { grid-template-columns: repeat(4, 1fr) 1.35fr; gap: 2px; }
+.seg--6 { grid-template-columns: repeat(5, 1fr) 1.35fr; gap: 2px; }
 .seg--2 { grid-template-columns: repeat(2, 1fr); }
 
 .seg__btn {

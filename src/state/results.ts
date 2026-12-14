@@ -13,7 +13,7 @@ import {
 import { draftToBill } from './assign';
 import type { BillDraft, DraftSummary } from './billDraft';
 
-export const TIP_PRESETS = ['15', '18', '20', '25'] as const;
+export const TIP_PRESETS = ['0', '15', '18', '20', '25'] as const;
 
 export interface TipState {
   tip: Tip;

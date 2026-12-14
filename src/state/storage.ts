@@ -1,6 +1,6 @@
 import { emptyDraft, normalize, PALETTE_SIZE, type BillDraft, type DraftItem, type DraftPerson, type TipChoice } from './billDraft';
 
-const TIP_CHOICES: TipChoice[] = ['15', '18', '20', '25', 'customPercent', 'customAmount'];
+const TIP_CHOICES: TipChoice[] = ['0', '15', '18', '20', '25', 'customPercent', 'customAmount'];
 
 export const DRAFT_KEY = 'splitit:bill:v1';
 
@@ -72,7 +72,7 @@ export function loadDraft(store: KV | null = browserStorage()): BillDraft {
       people,
       assignments: loadAssignments(d.assignments, ids, new Set(people.map((p) => p.id))),
       splitEvenly: d.splitEvenly === true,
-      tipChoice: TIP_CHOICES.includes(d.tipChoice as TipChoice) ? (d.tipChoice as TipChoice) : '18',
+      tipChoice: TIP_CHOICES.includes(d.tipChoice as TipChoice) ? (d.tipChoice as TipChoice) : '0',
       tipPercent: isStr(d.tipPercent) ? d.tipPercent : '',
       tipAmount: isStr(d.tipAmount) ? d.tipAmount : '',
       tipBase: d.tipBase === 'postTax' ? 'postTax' : 'preTax',

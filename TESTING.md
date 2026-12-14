@@ -37,11 +37,11 @@ Tax: `12.81`. Receipt subtotal (optional): `98.50`.
 - [ ] Before tip: Alice **$44.46**, Bob **$48.40**, Cara **$18.45**, footer **$111.31** (phone: "Before tip" section; desktop ≥ 960px: PER PERSON on the receipt)
 - [ ] Desktop: while an item is unassigned, the receipt prints it in red with "NEEDS SOMEONE" and per-person totals show `--.--`
 
-**Step 3 — Tip.**
+**Step 3 — Tip.** It opens on 0% (tip $0.00). Tap 18%:
 
 | Tip setting | Alice | Bob | Cara | Bill total |
 |---|---|---|---|---|
-| 18% (default), before tax | **$51.54** | **$56.11** | **$21.39** | **$129.04** |
+| 18%, before tax | **$51.54** | **$56.11** | **$21.39** | **$129.04** |
 | 20%, before tax | $52.33 | $56.97 | $21.71 | $131.01 |
 | 18%, **after tax** | $52.46 | $57.12 | $21.77 | $131.35 |
 | Custom → $ → `30` | $56.44 | $61.45 | $23.42 | $141.31 |

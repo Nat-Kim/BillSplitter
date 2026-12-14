@@ -18,7 +18,7 @@ export interface DraftPerson {
 
 export type ChargeField = 'tax' | 'taxPercent' | 'serviceCharge' | 'discount' | 'receiptSubtotal';
 export type TaxMode = 'amount' | 'percent';
-export type TipChoice = '15' | '18' | '20' | '25' | 'customPercent' | 'customAmount';
+export type TipChoice = '0' | '15' | '18' | '20' | '25' | 'customPercent' | 'customAmount';
 export type TipFields = Pick<BillDraft, 'tipChoice' | 'tipPercent' | 'tipAmount' | 'tipBase'>;
 export type Step = 1 | 2 | 3;
 
@@ -93,7 +93,7 @@ export function emptyDraft(): BillDraft {
     people: [],
     assignments: {},
     splitEvenly: false,
-    tipChoice: '18',
+    tipChoice: '0',
     tipPercent: '',
     tipAmount: '',
     tipBase: 'preTax',

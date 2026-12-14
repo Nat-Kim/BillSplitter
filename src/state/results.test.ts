@@ -16,15 +16,15 @@ function example1(tip: Partial<TipFields> = {}, extra: Partial<BillDraft> = {}):
     for (const n of who) run({ type: 'toggleAssignee', itemId: id, personId: p(n) });
   }
   run({ type: 'setCharge', field: 'tax', value: '12.81' });
-  run({ type: 'setTip', patch: tip });
+  run({ type: 'setTip', patch: { tipChoice: '18', ...tip } }); // Example 1 tips 18%
   return { ...d, ...extra };
 }
 const results = (d: BillDraft) => computeResults(d, summarize(d));
 const totals = (d: BillDraft) => results(d).result.shares.map((s) => s.total);
 
 describe('tipFromDraft', () => {
-  it('defaults to 18% before tax', () => {
-    expect(tipFromDraft(emptyDraft())).toEqual({ tip: { kind: 'percent', percent: 18, base: 'preTax' }, percent: 18, error: null });
+  it('defaults to 0% (no tip) before tax', () => {
+    expect(tipFromDraft(emptyDraft())).toEqual({ tip: { kind: 'percent', percent: 0, base: 'preTax' }, percent: 0, error: null });
   });
 
   it('reads presets, custom %, and custom amounts', () => {

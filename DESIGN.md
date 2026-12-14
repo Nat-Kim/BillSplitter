@@ -87,7 +87,7 @@ Icon: a paper receipt torn into two halves on DivvyIt green (`public/favicon.svg
 ### 3. Tip & results
 **Phone (paper sheet = the final slip):**
 - "← Edit people", title "Here's the split".
-- `TIP` line with the amount on the right; segmented control 15% · 18% · 20% · 25% · Custom. Custom shows a [% | $] toggle + input. For percent tips, one line: "18% of $98.50 before tax" + **Tip after tax** / **Tip before tax**. Service-charge warning with "Remove tip".
+- `TIP` line with the amount on the right; segmented control 0% · 15% · 18% · 20% · 25% · Custom (0% is the default). Custom shows a [% | $] toggle + input. For percent tips, one line: "18% of $98.50 before tax" + **Tip after tax** / **Tip before tax**. Service-charge warning with "Remove tip".
 - Dashed rule, then one row per person: stamp, NAME, leaders, total (24px bold mono). Tapping a person "prints" their lines underneath, indented (items with "split N ways", discount, tax, service, tip), plus **Copy <name>'s slip**.
 - Double rule, `TOTAL`, then the check line ("✓ Everyone's totals add up to …, exactly the bill.") as plain text on the paper.
 - Below: **Copy summary** (touch devices only — elsewhere it's the register button), then "Preview summary" (left) and **Start new bill** (red, right, confirms).
