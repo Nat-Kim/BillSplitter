@@ -1,0 +1,41 @@
+# CI: on every push and pull request, check that the app installs, passes its tests and builds.
+# Runs on GitHub's servers; results show as ✅/❌ next to each commit and in the repo's Actions tab.
+# Needs no secrets: the scanner tests use a fake Claude client, so no API key or credit is used.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# A newer push to the same branch cancels the older run that is still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# The workflow only reads the code.
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download the code
+        uses: actions/checkout@v5
+
+      - name: Install Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22 # matches "engines" in package.json
+          cache: npm # reuse downloaded packages between runs
+
+      - name: Install dependencies
+        run: npm ci # exact versions from package-lock.json
+
+      - name: Run tests
+        run: npm test
+
+      - name: Type-check and build
+        run: npm run build # tsc --noEmit, then vite build — same as Vercel
