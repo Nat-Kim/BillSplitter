@@ -21,7 +21,7 @@ Thermal red is used for problems printed on paper ("NEEDS SOMEONE"). Green is fo
 ## Layout
 ### Phone (< 960px) — you're holding the receipt
 - Single column, content max 520px, centered.
-- Table band at top: wordmark (`DIVVYIT`, mono, letter-spaced; links to the landing page) and a muted **← Home** link on the right, then the step indicator as pills.
+- Table band at top: the app icon (`public/favicon.svg`, 28px; 32px on desktop) beside the wordmark (`DIVVYIT`, mono, letter-spaced; both link to the landing page) and a muted **← Home** link on the right, then the step indicator as pills.
 - Each screen is **one paper sheet** with a torn top edge. Sections inside it are separated by dashed rules (no cards).
 - Inputs are written straight on the paper: transparent, mono, with a dotted baseline; focus shows a light green wash and a solid green underline.
 - The register is docked at the bottom; the assign tray (step 2) rises out of it.
@@ -48,7 +48,8 @@ Hash routes: `#/` is the landing page, `#/split` is the calculator (works on any
 - On the table, max 1120px. Header: wordmark only. It isn't sticky, so a header button would only duplicate the hero's **Split a bill** right below it. The hero and closing buttons read **Continue your bill** when a draft has a price or a person.
 - Hero: headline + lede + **Split a bill →**, and a tilted paper receipt of the sample dinner (`src/state/sample.ts`, computed by `splitBill`, so the numbers are real) with stamps, totals and the per-person block.
 - The problem: three pain cards (napkin math, "split it evenly", pennies that don't add up), then an "Even isn't fair" slip comparing the even split to DivvyIt's for the same dinner.
-- The fix: the three steps. Why it works: six features with a green left rule.
+- The fix: the three steps, then a carousel of real screenshots, one per step (`src/components/ScreenCarousel.tsx`). Phones see phone shots in a black phone frame; from 960px, desktop shots in a simple browser frame (`<picture>` at the app's breakpoint, so each device downloads only its own set). It advances every 5s and can be swiped; it pauses on hover, keyboard focus, off screen and in a hidden tab, stops for good once someone swipes or taps a dot (no pause button), and doesn't start with reduced motion. Regenerate the shots with `node scripts/capture-screens.mjs` (dev server running) whenever the screens change.
+- Why it works: six features with a green left rule.
 - FAQ: questions as native `<details>` rows between dashed rules (whole row tappable, ≥ 48px, chevron turns when open). From 960px the heading sits in a left column (1/3) and the questions fill the rest, so the row spans the full width like the sections above. Text lives in `src/lib/faq.ts`, which also feeds the `FAQPage` structured data written into `index.html` at build time; keep answers true to the app.
 - Closing call to action in register colors, then a footer under a dashed rule: wordmark and "No login. Your bill is saved on your device." on the left, a row of **Privacy**, **Contact** (mailto `hello@divvyit.ca`) and, if set, **Support DivvyIt** links (on the right from 720px; wrapped under the brand on phones).
 

@@ -1,6 +1,7 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
+import { ScreenCarousel } from '../components/ScreenCarousel';
 import { TopBar } from '../components/TopBar';
 import { FAQ } from '../lib/faq';
 import { formatCents } from '../lib/money';
@@ -210,6 +211,7 @@ export function Landing() {
               <p>Choose 15–25% or a custom amount. Share the totals to the group chat, or copy each person’s slip.</p>
             </li>
           </ol>
+          <ScreenCarousel />
         </section>
 
         {/* ---------- Features ---------- */}

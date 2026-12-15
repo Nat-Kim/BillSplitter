@@ -43,10 +43,11 @@ src/
   lib/         # image.ts (shrink photo), scanApi.ts (call /api/scan) + tests
   state/       # bill draft reducer, derived totals/errors, localStorage, scan → draft + tests
   screens/     # Landing (#/), AddBill, AssignPeople, TipResults (#/split)
-  components/  # shared UI (MoneyInput, StepIndicator, TopBar, Icon, ScanReceipt)
+  components/  # shared UI (MoneyInput, StepIndicator, TopBar, Icon, ScanReceipt, ScreenCarousel)
   screens/Privacy.tsx # #/privacy — keep it true whenever what we send or store changes
   styles.css   # all styles; theme tokens at the top
-public/        # favicon.svg (icon source), generated PNG icons + og-image.png, manifest.webmanifest
-scripts/       # make-icons.ps1 regenerates the PNGs from favicon.svg and og-image.html (uses Edge headless)
+public/        # favicon.svg (icon source), generated PNG icons + og-image.png, manifest.webmanifest, screens/ (landing screenshots)
+scripts/       # make-icons.ps1 regenerates the PNGs from favicon.svg and og-image.html (uses Edge headless);
+               # capture-screens.mjs retakes public/screens/*.webp from the running dev server
 vite.config.ts # also a dev-only plugin serving /api/scan
 ```
