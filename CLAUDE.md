@@ -50,4 +50,5 @@ public/        # favicon.svg (icon source), generated PNG icons + og-image.png, 
 scripts/       # make-icons.ps1 regenerates the PNGs from favicon.svg and og-image.html (uses Edge headless);
                # capture-screens.mjs retakes public/screens/*.webp from the running dev server
 vite.config.ts # also a dev-only plugin serving /api/scan
+.github/workflows/ci.yml # GitHub Actions CI: npm test + npm run build on every push and PR (no secrets)
 ```
